@@ -1,0 +1,10 @@
+<control>
+default_path=../Samples/
+set_cc7=127
+set_cc100=0
+set_cc106=0
+set_cc107=0
+<global>
+ampeg_attack=0.0002
+ampeg_release=0.08
+#include "electric_one.sfz"
