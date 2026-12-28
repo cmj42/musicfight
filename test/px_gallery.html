@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:"Fusion Pixel 12px Proportional SC";src:url(../assets/fonts/fusion-pixel-12px-proportional-sc.woff2) format("woff2");}
+body{margin:0;background:#000} canvas{display:block}</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import * as PX from '../pixel.js';
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+PX.init(ctx);
+const q=new URLSearchParams(location.search);
+const sceneName=q.get('s')||'battle', bg=q.get('bg')||'city', style=q.get('style')||'normal';
+const t0=performance.now();
+const approach=1400, beat=60000/132;
+// fake notes: every beat alternate hands/lanes
+function makeNotes(now){
+  const out=[]; const lanes=['high','mid','low'];
+  for(let i=0;i<200;i++){ const tHit=2000+i*beat*1.5; if(tHit-approach>now+50) break; if(tHit+900<now) continue;
+    out.push({hand:i%2?'right':'left', lane:lanes[(i*7)%3], tHit, hit:false, missed:now>tHit+400 && i%5===0, impacted:false}); }
+  return out;
+}
+const obs=[]; { const lanes=['high','mid','low']; for(let i=0;i<60;i++){ const t=2500+i*700; const type=i%7===3?'solid':i%3===0?'gap':(q.get('theme')==='memory'?'mote':'debris'); obs.push({tHit:t,type,lane:lanes[(i*5)%3],smashed:false,resolved:false}); } }
+let lane='mid', laneFrom='mid', laneMoveT=0;
+window.__evs=(t,d)=>PX.ev(t,d);
+function frame(){
+  const tw=performance.now()/1000, now=performance.now()-t0+(+q.get('off')||0);
+  ctx.setTransform(1,0,0,1,0,0);
+  if(sceneName==='battle'){
+    const notes=makeNotes(now);
+    PX.battle({tw,now,seq:1,bg,style,approach,beatMs:beat,perfectWin:120,goodWin:280,impactProg:1.8155,notes,hpFrac:+(q.get('hp')||0.62),idle:false,
+      pulse:Math.max(0,1-((now%beat)/beat)*3),marks:(q.get('marks')||'tether,pyre').split(',').filter(Boolean),visor:PX.PH.m[3],hp:0.7,slots:[{color:PX.skillColor('tether'),frac:1,ready:true},{color:PX.skillColor('pyre'),frac:0.4}],
+      skill:q.get('skill')?{active:{seq:[{hand:'left',lane:'mid'},{hand:'right',lane:'mid'}],index:0,color:PX.skillColor('tether')}}:null,
+      lock:!!q.get('lock'),alarm:!!q.get('alarm'),voices:+(q.get('voices')||0),gate:q.get('gate')?0.5:null,tutor:!!q.get('tutor')});
+  } else if(sceneName==='runner'){
+    const k=Math.floor(now/1800)%3; const nl=['high','mid','low'][k]; if(nl!==lane){ laneFrom=lane; lane=nl; laneMoveT=now; }
+    PX.runner({tw,now,seq:1,theme:q.get('theme')||'collapse',approach:1100,beatMs:357,obs,lane,laneFrom,laneMoveT,invuln:false,progress:now/60000,marks:['tether'],endMs:60000});
+  } else if(sceneName==='stage'){
+    PX.stage({tw,bg,sceneId:'x',who:q.get('who')||'hero',talking:true,present:(q.get('present')||'hero,frag').split(','),withFrag:true,marks:['tether'],sys:false});
+  } else if(sceneName==='title'){
+    PX.title({tw,marks:[]});
+  }
+  PX.present();
+  if(q.get('ui')){ PX.panel(48,520,1184,176,{edge:PX.UC.gold}); PX.text('主角',80,500,{sc:2,color:PX.UC.txt}); PX.textBlock('所以，我们在这里做什么？ 这是一段很长的中文对话文本，用来测试自动换行是否正常 English words wrap too.',200,548,980,{sc:2}); PX.drawPortrait('hero',60,532,true,tw,['tether']); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__ready=true;
+</script></body></html>
