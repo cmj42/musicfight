@@ -1,0 +1,15 @@
+"""title 标题 — 未完成的问句. The hero's question over an unhurried beat; the answer never arrives."""
+from arr import *
+from motifs import m
+def build():
+    S = Song('title', 116, 4, 32, key='Dm', sting=2, title='未完成的问句', hall=3.0, plate=1.7, dly=0.75, target=-13)
+    kitset(S, k='k_soft', s='s_soft', h='h_c', o='h_909', c='snap', rd='h_real', g='s_ghost', p1='vinyl', p2='triangle', p3='shaker', gains=dict(k=1, s=-7, h=-19, o=-18, c=-7, rd=-19, p1=-19, p2=-23, p3=-19, cr=-15)); fxset(S, -4)
+    S.t('pno', PIANO, 'lead', 1, eq=[('hp', 80), ('peak', 280, -2, .8), ('hs', 5000, 1.5)], comp=1.8, hall=-11, duck=.1, width=1.15); S.t('gls', GLASS, 'mus', -4, eq=[('hp', 350)], hall=-8, dly=-9, duck=.1); S.t('pl', pluck(8, 560, .38, .13, .3), 'lead', -5, eq=[('hp', 240)], plate=-13, dly=-11, duck=.25); S.t('pad', Surge('Kuniklo/Pads/Lullabye'), 'mus', -6, eq=[('hp', 160)], hall=-12, duck=.5, width=1.25); S.t('sub', sub(2), 'bass', 0, norm='rms', eq=[('lp', 150)], mono=True, duck=.8); S.t('bass', midbass(420, .32, .14, 5, 5, sus=.55), 'bass', -3, eq=[('hp', 80), ('peak', 240, -2, .9)], norm='rms', duck=.6); S.t('arp', pluck(8, 420, .34, .1, .2), 'mus', -9, eq=[('hp', 350)], dly=-11, plate=-15, duck=.4, apan=(4.0, .5)); S.t('vln', VLEG, 'orch', -5, eq=[('hp', 230)], hall=-9, duck=.2, width=1.25); S.t('ep', Surge('Cybersoda/Keys/Vintage EP'), 'mus', -5, eq=[('hp', 150)], plate=-14, duck=.35, apan=(4.0, .35))
+    A = prog('Bbmaj9 | C6 | Am7 | Dm9 | Gm9 | Am7 | Bbmaj7 | A7sus4 A7'); H = seq("""d5/4. a/8 g/4 f | e/4. f/8 c/2 | d/4. a/8 c6/4 bb5 | a/4. g/8 e/2 | d/4. a/8 g/4 f | e/4 f/8 g c6/4 a/4 | bb5/8 a g f g/4 d6 | c#6/2 r |""", octv=5, vel=.78); AN = seq("""r/1 | r/2. a5/8 d6 | r/1 | r/2 r/8 c6/8 f g | r/1 | r/2. e6/4 | r/1 | r/2 e6/4 a5/8 r |""", octv=6, vel=.66)
+    S.sec(0, '待机'); play(S, 0, A[:4], pad=('pad', 53, 74, 4, .7), pno=('arp', '0 2 4 6 7 6 4 2', 46, .5, .5, 1.1)); beat(S, 0, 4, p1='x...x.x...x.x...', vel=.6); S.add('gls', seq("r/1 | r/2. a5/8 d6 | r/1 | r/2 r/8 c6/8 f g |", octv=6, vel=.6))
+    for i, b in enumerate((4, 12, 20, 28)):
+        S.sec(b, ['问', '再问', '想', '等'][i]); S.add('pno', pianoize(H, A, low=False), b) if i != 2 else S.add('pl', H, b); S.add('gls', AN, b); play(S, b, A, pad=('pad', 53, 74, 4, .66), sub=('bass', 'R.....R...R.....', 26, .8)); play(S, b, A, pno=('arp', '0 2 4 6 7 6 4 2', 46, .5, .5, 1.05)) if i != 2 else play(S, b, A, ep=('stab', 'X.....x...x.....', 55, 76, 4, .66, 1.4))
+        beat(S, b, 8, k='X.........x.....' if i in (0, 3) else 'X..x......x.x...', c='....x.......x...', p3='x.xxx.xxx.xxx.xx', h='..x...x...x...x.', p1='x...x.x...x.x...', vel=.75)
+        if i in (1, 2): play(S, b, A, bass=('bass', 'R..R..8...R...5.', 38, .78), arp=('arp', '0 2 4 1 3 5 2 4', 65, .55)); S.add('g', grid('.......g..g.....', .25, bars=8, vel=.7), b)
+        if i in (1, 3): S.add('vln', legato(seq("f5/1 | g/2 e | c/1 | a/2 f | d/2 g | e/2 c6 | bb5/2 d6 | c#/1 |", octv=5, vel=.62, gate=1.0)), b)
+    S.end('gls', seq("d5/4. a/8 g/4 f | r/1 |", octv=6, vel=.5)); return S

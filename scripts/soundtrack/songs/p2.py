@@ -1,0 +1,36 @@
+"""p2 空铸厂 — 空转. An automated foundry nobody owns: rolling psy-techno bass, anvils, and an organ toccata as if the hall were a cathedral."""
+from arr import *
+def build():
+    S = Song('p2', 138, 8, 48, key='Gm', sting=4, title='空转', hall=3.2, plate=1.4, dly=0.75, target=-10.4)
+    kitset(S, k='k_edm', s='s_ind', h='h_c', o='h_909', c='clap', rd='ride', g='s_ghost', p1='anvil', p2='brake', p3='fm3', gains=dict(k=0.5, s=-6, h=-16, o=-12, c=-7, p1=-15, p2=-16, p3=-18, cr=-10)); fxset(S, -1)
+    S.t('bass', midbass(430, .34, .075, 9, 4, sus=.15), 'bass', 1, eq=[('hp', 60), ('peak', 240, -2.5, .9)], norm='rms', comp=2.5, duck=.35, mono=True); S.t('sub', sub(3), 'bass', -1, norm='rms', eq=[('lp', 130)], mono=True, duck=.95)
+    S.t('acid', acid(380, .72, .34, .13), 'mus', -5, eq=[('hp', 180)], dly=-14, plate=-17, duck=.45, dec=.3, filt=[('lp', [(0, 700), (7.5, 5000), (8, 3000), (23, 11000), (32, 11000), (48, 4000), (56, 3000)], .7)])
+    S.t('org', ORGAN, 'lead', -1, eq=[('hp', 180), ('peak', 420, -2, .8)], hall=-11, room=-14, duck=.2, width=1.25, mid='LEAD'); S.t('ped', PEDAL, 'orch', -4, eq=[('hp', 40)], hall=-14, duck=.4); S.t('cho', CHOIR, 'orch', -4, eq=[('hp', 160)], hall=-8, duck=.3, width=1.3); S.t('bel', TBELL, 'orch', -7, eq=[('hp', 180)], hall=-8, duck=.1)
+    S.t('ld', Surge('Leads/Sync Lead', tr=-12), 'lead', -4, eq=[('hp', 260)], plate=-13, dly=-14, duck=.35); S.t('arp', pluck(8, 480, .36, .08, .16), 'mus', -9, eq=[('hp', 400)], dly=-12, duck=.5, apan=(3.0, .5)); S.t('ss', supersaw(16, 6500, 7, .2, noi=0), 'mus', -6, eq=[('hp', 240)], plate=-15, duck=.85, width=1.3); S.t('stac', STAC, 'orch', -5, eq=[('hp', 180)], hall=-12, duck=.3)
+    gm = scale('G', 'min', 24, 110); gh = scale('G', 'hm', 24, 110)
+    A = prog('Gm | Gm | Ab | Gm | Gm | Gm | Ebmaj7 | D7'); H = prog('Gm | Ab | Gm/Bb | D/A | Ebmaj7 | F6 | Cm/Eb | D7sus4 D7'); C1 = prog('Gm | Ab/G | Gm/Bb | D7/A | Eb | F | Cm/Eb | D7')
+    roll_ = lambda pr, bar: (play(S, bar, pr, bass=('bass', '.RRR.RRR.RRR.RR8', 31, .88, .25, .7)), play(S, bar, pr, sub=('bass', 'R-..R-..R-..R-..', 31, .6)))
+    AC = seq("""g3/16 g4 g3 bb g g f g db4 g3 g bb g4 g3 f g | g/16 g4 g3 bb g g f g ab db4 g3 f g ab4 g3 f | ab/16 ab4 ab3 c4 ab3 ab gb ab d4 ab3 ab c4 ab4 ab3 g f | g/16 g4 g3 bb g g f g db4 g3 f# g d4 db c bb3 |""", octv=3, vel=.8, gate=.7)
+    # ---- 0-7: start-up
+    S.sec(0, '点火'); beat(S, 0, 8, p1='X.....x...X.....', p2='...x..x...x..x..', p3='x..x..x..x..x.x.', vel=.85); S.add('ped', [N(0, 15.5, 31, .75), N(16, 15.5, 31, .8)]); S.add('sub', [N(0, 15.5, 31, .6)]); S.add('acid', shift(AC, 0) + shift(AC, 16)); S.add('bel', [N(0, 4, 67, .8), N(8, 4, 67, .7), N(16, 4, 67, .8), N(24, 4, 68, .8)]); S.add('cho', cresc([N(8, 7.8, 55, .6), N(8, 7.8, 62, .6), N(16, 7.8, 55, .7), N(16, 7.8, 62, .7), N(16, 7.8, 70, .7), N(24, 7.5, 56, .8), N(24, 7.5, 63, .8), N(24, 7.5, 72, .8)], 0, 32, .6, 1.1))
+    beat(S, 4, 3, k='X...X...X...X...', vel=.8); beat(S, 4, 4, h='x.x.x.x.x.x.x.x.', o='..x...x...x...x.', vel=.65); rise(S, 6, 2, kick=False, top=67); fxat(S, 'imp', 0, 3); fxat(S, 'down', 2, 4, v=.7); fxat(S, 'down', 4, 4, v=.8)
+    # ---- 8-23: running with nobody at the controls
+    S.sec(8, '空转'); groove(S, 'psy', 8, 16); beat(S, 8, 16, p1='X.....x...X.....', p2='...x..x...x..x..', p3='x..x..x..x..x.x.', vel=.8); crash(S, 8, 16, down=True); roll_(A, 8); roll_(A, 16)
+    for b in (8, 12, 16, 20): S.add('acid', AC, b)
+    S.add('org', [n for b in (0, 32) for n in shift(stabs(A, '..X..X....X..X..', .25, 58, 77, 4, .8, .55), b)], 8); S.add('org', seq("r/2 g6/16 d bb5 g bb d6 g bb | r/1 | r/2 ab6/16 eb c ab5 c6 eb ab c7 | bb6/8 g d g/16 f# g a bb/8 d6 g | r/2 g6/16 d bb5 g bb d6 g bb | r/1 | r/2 g6/16 eb bb5 g bb eb6 g bb | a6/16 f# d a5 f#6 d a5 f# d6 a5 f# d a5/4 |", octv=6, vel=.82), 16); play(S, 16, A, arp=('arp', '0 2 4 1 3 5 2 4', 67, .62), cho=('pad', 55, 74, 4, .65)); S.add('bel', [N(i * 8, 4, [67, 68, 67, 63][i], .75) for i in range(4)], 16)
+    fil(S, 15, 1); fil(S, 19, 6); fill(S, 23, 8, k='X..X..X.', s='x.xx.xxx', p1='X..X..X.'); S.edit('tonal', 'gate', 23 * 4 + 2, 2, cell=.125, pat='x.x.xxx.')
+    # ---- 24-31: who was all this made for
+    S.sec(24, '为谁'); crash(S, 24, imp=.8); HY = seq("""g5/2 bb/4 a | ab/2 c6/4 eb | d/2 bb5/4 g | f#/2 a/4 c6 | bb5/2 g/4 bb | a/2 c6/4 f | eb/2 c/4 g5 | a/2 f# |""", octv=5, vel=.78, gate=1.0); S.add('org', HY, 24); S.add('org', velo(pads(H, 50, 69, 4, .6), .95), 24); play(S, 24, H, ped=('root', 31, .8), cho=('pad', 55, 77, 5, .7)); S.add('cho', velo(HY, .9), 24); S.add('bel', [N(i * 4, 4, [67, 68, 67, 62, 67, 65, 63, 62][i], .7) for i in range(8)], 24)
+    beat(S, 26, 6, p1='X.......x.......', p2='......x.......x.', vel=.6); beat(S, 28, 3, k='X...X...X...X...', vel=.75); rise(S, 28, 4, kick=False, top=67); S.add('acid', shift(cut(AC, 0, 14), 0), 28)
+    # ---- 32-47: toccata
+    S.sec(32, '托卡塔'); groove(S, 'psy', 32, 16); beat(S, 32, 16, p1='X.....x...X...x.', p2='...x..x...x..x..', s='....x.......x...', p3='x..x..x..x..x.x.', vel=.85); crash(S, 32, 40, down=True)
+    ln = [('g5 a bb a g f# g d', 'd6'), ('ab5 bb c6 bb5 ab g ab eb', 'eb6'), ('bb5 c6 d c bb5 a bb g', 'g6'), ('a5 bb c6 bb5 a g f# a', 'd6'), ('g5 ab bb ab g f g eb', 'eb6'), ('a5 bb c6 bb5 a g f a', 'f6'), ('c6 d eb d c bb5 c6 g5', 'g6')]
+    TC = [x for i, (l, p) in enumerate(ln) for x in pedal(line(l), P(p), at=i * 4, vel=.84, pv=.68)] + run(28, 4, P('d5'), P('g6'), gh, .125, .7, 1.0)
+    for b in (32, 40): roll_(C1, b); S.add('org', TC, b); play(S, b, C1, ss=('stab', 'X..X..X.X..X..X.', 57, 79, 5, .78, .85), cho=('pad', 55, 77, 4, .75), ped=('root', 31, .7))
+    S.add('ld', TC, 40); S.add('stac', ostinato(C1, '0 1 2 3 2 1 2 1', 55, .25, .72), 40); S.add('bel', [N(i * 4, 4, [67, 68, 70, 69, 67, 69, 67, 66][i], .75) for i in range(8)], 40); HT = seq("""d6/2. bb5/4 | c6/2. ab5/4 | bb/4 d6 g/2 | f#/2 d/4 a5 | bb/2. g/4 | c6/2 a5/4 c6 | eb/2 g/4 eb | d/1 |""", octv=6, vel=.85, gate=1.0); S.add('cho', HT, 40); S.add('ld', [n for n in HT if n[0] < 28], 32)
+    fil(S, 35, 1); fil(S, 39, 0); fil(S, 43, 6); fil(S, 47, 2); S.edit('tonal', 'stutter', 39 * 4 + 3, 1, cell=.125)
+    # ---- 48-55: three against four
+    S.sec(48, '咬合'); groove(S, 'tech', 48, 7, skip=('p1', 'p2')); crash(S, 48, imp=.8); roll_(A, 48); beat(S, 48, 6, p1='X..X..X..X..X..X..X..X..X..X..X..X..X..X..X..X..', p2='..x....x....x....x....x....x....x....x....x....x', vel=.85); S.add('acid', AC, 48); S.add('acid', AC, 52); S.add('org', [N(i * .75, .5, [67, 70, 74, 68, 72, 75][i % 6] + (12 if (i // 6) % 2 else 0), .76) for i in range(36)], 48); play(S, 48, A, cho=('pad', 55, 72, 3, .6), ped=('root', 31, .7)); rise(S, 54, 2, top=67); S.edit('mus', 'crush', 51 * 4, 4, bits=5, hold=6)
+    # ---- ending: the hall keeps ringing
+    Z = prog('Gm | Ebmaj7 | Cm/G | Gsus4 G'); S.end('imp', [N(0, 3, 60, 1)]); S.end('k', [N(0, 1, 60, 1)]); S.end('cr', [N(0, 1, 60, 1)]); S.end('org', cresc(pads(Z, 50, 74, 5, .85), 0, 16, 1, .55)); S.end('org', [N(0, 4, 79, .85), N(4, 4, 79, .75), N(8, 4, 75, .7), N(12, 2, 72, .65), N(14, 2.5, 71, .6)]); S.end('ped', [N(b, d, 31 + (c['bass'] - 31) % 12, .75) for b, d, c in Z]); S.end('bel', [N(0, 4, 67, .9), N(8, 4, 67, .7), N(12, 6, 67, .6)]); S.end('p1', [N(0, 1, 60, 1), N(6, 1, 60, .6), N(12, 1, 60, .45)])
+    return S
