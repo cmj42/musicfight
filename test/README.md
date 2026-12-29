@@ -45,3 +45,11 @@ PORT=8125 node test/smoke.mjs         # 换端口(和正在跑的 playthrough �
 - `test/tour/`、`test/shot_*.png` 都是生成物。
   `test/tour/` and `test/shot_*.png` are generated output.
 
+
+
+## Round 7 (2026-12-29)
+
+- `modes_test.mjs` cases changed with the new mode pacing: `p1` (classic again), `c2_3_win` / `c2_3_slow` / `c2_3_off` (timed assault moved from p2), `c1_3` (fresh save: the block tutorial runs first, then the 60 s defence), `c1_3_bad`, `c2_2`, `c2_self`, `c4_3`.
+- `bot.js` plays the block tutorial (holds the hand in the lit zone, releases, repeats) and fires skills with the single two-fist gesture.
+- `r7_shots.mjs [tut|def|classic|alt|talk|skill]` takes screenshots of the round-7 screens (`OUT=dir` to choose where).
+- `gesture_test.mjs` and `duel_test.mjs` feed real-time wrist motion through the detector: run them on their own, not next to other browser tests, or they fail from CPU starvation.

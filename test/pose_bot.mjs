@@ -16,7 +16,7 @@ const res = await page.evaluate(async ([LEVEL, MODE, LAT]) => {
   M.cfg.judge = MODE === 'motion' ? 'motion' : 'position';
   const idx = M.LEVELS.findIndex(l => l.id === LEVEL); M.saveData.unlockedMax = Math.max(M.saveData.unlockedMax, idx);
   M.saveData.unlockedSkills = ['tether', 'pyre', 'ember', 'denoise']; M.equippedSkills.A = 'tether'; M.equippedSkills.B = 'pyre';   // 技能装上(按关卡进度还会被钳制)
-  M.startLevel(idx);
+  M.saveData.guardTaught=true; M.startLevel(idx);      // skip the block tutorial: this tool measures the fight itself
   for (let i = 0; i < 400 && M.phase !== 'game'; i++) { if (M.phase === 'cutscene') M.advanceScene(); if (M.phase === 'getset') M.confirmReady(); await sleep(60); }
   const body = { cx: 0.5, shoY: 0.30, hipY: 0.60, torso: 0.30, shoW: 0.20 };
   const GUARD = { left: [0.30, -0.55], right: [0.30, 0.55] };

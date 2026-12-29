@@ -30,7 +30,7 @@ Object.defineProperties(window.__mf, Object.getOwnPropertyDescriptors({
   startTraining, openTrainingMenu, openPauseMenu, closePause, restartLevel, exitToMenu,
   proceedAfterWin, endGame, startCalib, cancelCalib, calibPunch, openStateMenu, stateNav, closeStateMenu,
   applyGrant, restart, persistSettings, loadLevelBgm, resetGame,
-  LEVELS, SCENES, SKILLS, AUTO_SKILLS, TUTORIAL,
+  LEVELS, SCENES, SKILLS, AUTO_SKILLS, get TUTORIAL(){ return TUTORIAL; }, set selectedChapter(v){ selectedChapter=v; }, r7OpenDuel:()=>openDuelMenu(), r7ClosePause:()=>closePause(), TUT_PUNCH, TUT_BLOCK, tutReset,
   get hands(){ return hands; }, get pops(){ return pops; }, get calib(){ return calib; },
   disablePose(){ pose=null; }, get detLatency(){ return detLatency; }, get fps(){ return fps; },
   processHand, classifyPts,

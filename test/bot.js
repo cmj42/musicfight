@@ -46,7 +46,11 @@
       case 'tutorial': {
         if(M.tutHoldUntil) return;
         if(wall-tutTick<220) return; tutTick=wall;
-        const g=M.TUTORIAL[M.tutStep]; if(g) punch(g.hand,g.lane);
+        const g=M.TUTORIAL[M.tutStep]; if(!g) return;
+        if(g.block){ const h=M.hands[g.hand];                       // 格挡教学:把手撑到那一侧停 0.7 秒,收回,再来
+          if(!S.blkT){ S.blkT=wall; h.zone=g.lane; } else if(wall-S.blkT>700){ h.zone=null; if(wall-S.blkT>950) S.blkT=0; }
+          return; }
+        punch(g.hand,g.lane);
         return; }
       case 'skilltutorial': { if(wall-tutTick<250) return; tutTick=wall; L('skilltutorial (unexpected in story)'); return; }
       case 'getready': return;

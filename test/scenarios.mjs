@@ -157,7 +157,7 @@ const check=(name, ok, info='')=>{ results.push({name,ok,info}); console.log((ok
   // reset save: two clicks within 4 s on the Debug Settings screen
   await page.evaluate(()=>{ const M=window.__mf; M.closeStateMenu(); M.phase='settings'; M.saveData.clearedLevels=[0,1]; M.saveData.unlockedMax=2; });
   await page.waitForTimeout(200);
-  const resetY = await page.evaluate(()=>window.__mf.cfg.art==='classic'?443:533);   // 像素画面的设置页:重置按钮在「存档」一栏(y≈502–564)
+  const resetY = await page.evaluate(()=>window.__mf.cfg.art==='classic'?443:(window.__mf.cfg.bigText!==false?585:533));   // 像素画面的设置页:重置按钮在「存档」一栏(y≈502–564)
   await page.mouse.click(640, resetY); await page.waitForTimeout(150);
   const armed = await page.evaluate(()=>window.__mf.saveData.clearedLevels.length);
   await page.mouse.click(640, resetY); await page.waitForTimeout(150);

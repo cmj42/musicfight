@@ -4,20 +4,21 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { serve, launch, boot } from './smoke.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CASES = {
-  p2_win:   { id:'p2',   acc:1,    expect:'win',  max:80 },
-  p2_slow:  { id:'p2',   acc:0.15, expect:'loss', max:95, min:70 },          // too few hits: the alarm timer must end it at 75 s
-  p2_off:   { id:'p2',   acc:1,    expect:'win',  max:80, modes:false },     // modes off = classic counter-punching
-  c1_3:     { id:'c1_3', acc:1,    expect:'scene',max:85, min:55 },          // timed defence: 60 s, then the story goes on
-  c1_3_bad: { id:'c1_3', acc:0.3,  expect:'loss', max:80 },                  // not blocking gets you killed
-  c2_1:     { id:'c2_1', acc:1,    expect:'win',  max:110 },                 // def 16 / atk 8
-  c2_2:     { id:'c2_2', acc:1,    expect:'win',  max:110 },                 // atk first, 24 / 8
-  c4_3:     { id:'c4_3', acc:1,    expect:'scene',max:115, min:85 },
+  p1:        { id:'p1',   acc:1,    expect:'win',  max:110 },                 // round 7: the prologue is classic counter-punching again
+  c2_3_win:  { id:'c2_3', acc:1,    expect:'win',  max:75 },                  // assault with a time limit
+  c2_3_slow: { id:'c2_3', acc:0.15, expect:'loss', max:90, min:65 },          // too few hits: the timer must end it at 70 s
+  c2_3_off:  { id:'c2_3', acc:1,    expect:'win',  max:110, modes:false },    // modes off = classic counter-punching
+  c1_3:      { id:'c1_3', acc:1,    expect:'scene',max:85, min:55, tut:true },// block tutorial first (fresh save), then timed defence: 60 s, then the story goes on
+  c1_3_bad:  { id:'c1_3', acc:0.3,  expect:'loss', max:80 },                  // not blocking gets you killed
+  c2_2:      { id:'c2_2', acc:1,    expect:'win',  max:110 },                 // atk first, 24 / 8
+  c2_self:   { id:'c2_self', acc:1, expect:'win',  max:130 },                 // def 16 / atk 8
+  c4_3:      { id:'c4_3', acc:1,    expect:'scene',max:115, min:85 },
 };
 const pick = process.argv.slice(2); const names = pick.length ? pick : Object.keys(CASES);
 const srv = await serve(); let fail=0;
 for (const name of names){
   const c = CASES[name]; const { browser, page, logs } = await launch(); await boot(page);
-  await page.evaluate(({c})=>{ const M=window.__mf; M.disablePose(); window.__botAcc=c.acc; M.cfg.modes=c.modes!==false;
+  await page.evaluate(({c})=>{ const M=window.__mf; M.disablePose(); window.__botAcc=c.acc; M.cfg.modes=c.modes!==false; M.saveData.guardTaught=!c.tut;
     Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{set(v){},get(){return 0}});
     const i=M.LEVELS.findIndex(l=>l.id===c.id); M.saveData.unlockedMax=Math.max(M.saveData.unlockedMax|0,i); M.startLevel(i); }, {c});
   await page.addScriptTag({ path: path.join(ROOT,'test','bot.js') });

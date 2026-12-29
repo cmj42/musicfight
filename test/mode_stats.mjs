@@ -12,7 +12,7 @@ for (const id of ids){
   const r = await page.evaluate(async (id)=>{
     const M=window.__mf, i=M.LEVELS.findIndex(l=>l.id===id), lv=M.LEVELS[i];
     if(lv.escape) return {skip:'runner'};
-    M.saveData.unlockedMax=Math.max(M.saveData.unlockedMax|0,i); M.startLevel(i);     // go all the way into the fight: the chart is built once this level's music is in
+    M.saveData.unlockedMax=Math.max(M.saveData.unlockedMax|0,i); M.saveData.guardTaught=true; M.startLevel(i);     // go all the way into the fight: the chart is built once this level's music is in
     for(let k=0;k<900 && M.phase!=='game';k++){ if(M.phase==='cutscene') M.advanceScene(); if(M.phase==='getset') M.confirmReady(); await new Promise(r=>setTimeout(r,50)); }
     if(M.phase!=='game') return {skip:'did not reach the fight ('+M.phase+')'};
     const ch=M.atkChart.map(a=>a.tMs), ms=M.midiSong, beat=60000/M.cfg.bpm, lead=beat*4;
