@@ -567,11 +567,15 @@ function textSprite(str,color,outline){
   return s;
 }
 const cwCache = new Map();
-export function textW(str,sc){ sc=sc||2; mctx.font=TB+'px '+FONT; return Math.ceil(mctx.measureText(fixGlyphs(String(str))).width)*sc; }
+// 大字档(第七轮):所有界面按「站远了也看得清」处理——24 像素的字一律升到 36 像素;12 像素的小字不画(调用处标了 keep 的才升到 36 像素)。
+// 量宽度和换行跟着同一条规则,靠量出来的宽度排版的地方会自己适应。
+let BIG=false;
+export function setBig(b){ BIG=!!b; }
+export function textW(str,sc){ sc=sc||2; if(BIG){ if(sc===2) sc=3; else if(sc<2) return 0; } mctx.font=TB+'px '+FONT; return Math.ceil(mctx.measureText(fixGlyphs(String(str))).width)*sc; }
 function charW(ch){ let w=cwCache.get(ch); if(w==null){ mctx.font=TB+'px '+FONT; w=mctx.measureText(ch).width; cwCache.set(ch,w); } return w; }
 // 文字换行:中文按字、英文按词;maxW 为画布像素
 export function wrap(str,maxW,sc){
-  sc=sc||2; const lim=maxW/sc, out=[]; str=String(str);
+  sc=sc||2; if(BIG && sc<=2) sc=3; const lim=maxW/sc, out=[]; str=String(str);
   for(const para of str.split('\n')){
     let cur='', cw=0, word='', ww=0;
     const flushWord=()=>{ if(!word) return; if(cw+ww>lim && cur){ out.push(cur.replace(/\s+$/,'')); cur=word.replace(/^\s+/,''); cw=textW(cur,1); } else { cur+=word; cw+=ww; } word=''; ww=0; };
@@ -590,7 +594,7 @@ export function wrap(str,maxW,sc){
 const GLYPH_FIX=[[/[’‘]/g,"'"],[/✓|✔/g,'★'],[/⚠\uFE0F?/g,'!'],[/✕|✖/g,'×'],[/⚡/g,'◆'],[/🗑\uFE0F?\s?/g,''],[/🥁|📂|↩\uFE0F?/g,'']];
 function fixGlyphs(s){ for(const [re,r] of GLYPH_FIX) s=s.replace(re,r); return s; }
 export function text(str,x,y,o){
-  o=o||{}; const sc=o.sc||2; str=fixGlyphs(String(str)); if(!str) return 0;
+  o=o||{}; let sc=o.sc||2; if(BIG){ if(sc<2){ if(!o.keep) return 0; sc=3; } else if(sc===2) sc=3; } str=fixGlyphs(String(str)); if(!str) return 0;
   const s=textSprite(str,o.color||UC.txt,o.outline===false?null:(o.outline||UC.ink));
   const wd=s.w*sc, ht=s.h*sc;
   let dx=Math.round(x), dy=Math.round(y);
@@ -603,7 +607,7 @@ export function text(str,x,y,o){
   return wd-TPAD*2*sc;
 }
 // 多行文字(自动换行),返回总高度
-export function textBlock(str,x,y,maxW,o){ o=o||{}; const sc=o.sc||2, lh=o.lh||(16*sc); const ls=wrap(str,maxW,sc); ls.forEach((ln,i)=>text(ln,x,y+i*lh,o)); return ls.length*lh; }
+export function textBlock(str,x,y,maxW,o){ o=o||{}; const sc=(BIG&&(o.sc||2)<=2)?3:(o.sc||2), lh=BIG?Math.max(o.lh||0,15*sc):(o.lh||(16*sc)); const ls=wrap(str,maxW,sc); ls.forEach((ln,i)=>text(ln,x,y+i*lh,o)); return ls.length*lh; }
 
 /* ---------------- UI 图元(画布像素,按 2px 网格对齐) ---------------- */
 const g2 = v => Math.round(v/2)*2;
@@ -625,11 +629,11 @@ export function button(label,x,y,w,h,o){
   const f=o.fill||(sel?'rgba(58,40,22,0.90)':hot?'rgba(14,30,52,0.90)':'rgba(10,9,24,0.86)');
   panel(x,y,w,h,{edge:e,fill:f});
   if(sel){ const tx=g2(x)+10, ty=g2(y+h/2)-6; MC.fillStyle=UC.gold; MC.fillRect(tx,ty,4,12); MC.fillRect(tx+4,ty+2,2,8); MC.fillRect(tx+6,ty+4,2,4); }
-  const sc=o.sc||2, al=o.align||'center', tx=al==='left'?x+(sel?30:22):x+w/2;
+  const sc=(BIG&&(o.sc||2)<=2)?3:(o.sc||2), al=o.align||'center', tx=al==='left'?x+(sel?30:22):x+w/2;
   const col=dis?PH.y[3]:(o.color||(sel?PH.g[6]:UC.txt));
-  if(o.sub){ const lh=14*sc, top=Math.round((y+(h-(lh+4+14))/2)/2)*2; text(label,tx,top,{sc,color:col,align:al}); text(o.sub,tx,top+lh+4,{sc:1,color:dis?PH.y[2]:(o.subColor||PH.v[4]),align:al}); }
+  if(o.sub && !BIG){ const lh=14*sc, top=Math.round((y+(h-(lh+4+14))/2)/2)*2; text(label,tx,top,{sc,color:col,align:al}); text(o.sub,tx,top+lh+4,{sc:1,color:dis?PH.y[2]:(o.subColor||PH.v[4]),align:al}); }
   else text(label,tx,y+h/2,{sc,color:col,align:al,vcenter:true});
-  if(o.right) text(o.right,x+w-18,y+h/2,{sc:o.rightSc||1,color:o.rightColor||UC.dim,align:'right',vcenter:true});
+  if(o.right && (!BIG || (o.rightSc||1)>=2)) text(o.right,x+w-18,y+h/2,{sc:o.rightSc||1,color:o.rightColor||UC.dim,align:'right',vcenter:true});      // 大字档:右侧的小字附注不画
 }
 export function bar(x,y,w,h,frac,c,o){
   o=o||{}; x=g2(x); y=g2(y); w=g2(w); h=g2(h); frac=clamp(frac,0,1);
@@ -712,7 +716,12 @@ const ENEMY_MESH = meshMerge([
 ]);
 const E_SKIP = new Set([6,7,14,15,22,29]);
 const MISS_ORDER = [17,1,21,5,16,0,19,2,23,4];
-export const HAND_REST = { L:[70,131], R:[250,131] };
+export const HAND_REST = { L:[70,120], R:[250,120] };
+// 攻击提示的走法(第七轮):'lane' = 在它要砸的那一侧出现,沿一条直线朝你逼近、由小变大(默认,双手也上移了一些);
+// 'arc' = 旧的走法:从敌人拳头沿弧线绕到圈上(双手在原来的位置)。⚙ 里可以切换对比。
+let CUE='lane';
+const CUE_VP=[160,60], CUE_FAR=0.36;
+export function setCue(mode){ CUE=mode==='arc'?'arc':'lane'; HAND_REST.L[1]=HAND_REST.R[1]=CUE==='arc'?131:120; }
 // 每只手外面一个接收圈,分三段:上、下、朝身体中线的那一侧 = 这只手能挥的三个方向。
 // 敌人的攻击砸向圈上的哪一段,那一段从它出手起就亮着:亮哪一段,就朝哪边出拳;攻击碰到圈的那一刻 = 节拍。
 export const RING_R=22, ARC_HALF=0.66, SLOT_OFF=25, SLOT_K=2.2, NOTE_S=SLOT_K/TOKEN_K;
@@ -982,6 +991,7 @@ function missingSet(hpFrac){ const s=new Set(); const n=Math.floor((1-clamp(hpFr
 // 攻击的飞行路线:起点 = 敌人这一侧的拳头,终点 = 圈上要亮的那一段。三个方向三条不同的弧线——
 // 上路从上面落到圈顶,中路沿身体中线下来再横着撞进圈的内侧,下路绕到底下兜上来;最后一小段都正对着亮起的那一段。
 function railPts(h,cam,f,dir){ const s=proj(cam,[f.x,f.y,f.z]), e=dir?slotPos(h,dir):HAND_REST[h], iw=h==='L'?1:-1;
+  if(CUE==='lane'){ const a=[e[0]+(CUE_VP[0]-e[0])*CUE_FAR, e[1]+(CUE_VP[1]-e[1])*CUE_FAR]; return {s:a, c:[(a[0]+e[0])/2,(a[1]+e[1])/2], e, fist:s}; }
   const c = dir==='u' ? [e[0]+iw*2, s[1]-6] : dir==='s' ? [s[0]+iw*4, e[1]-7] : dir==='d' ? [s[0]+iw*6, e[1]+14] : [lerp(s[0],e[0],0.85), lerp(s[1],e[1],0.05)-6];
   return {s,c,e}; }
 function bez(r,p){ const q=1-p; return [q*q*r.s[0]+2*q*p*r.c[0]+p*p*r.e[0], q*q*r.s[1]+2*q*p*r.c[1]+p*p*r.e[1]]; }
@@ -1171,9 +1181,12 @@ function drawRing(h,v,tw){
         if(rr>RING_R+2.5){ arcPx(x,y,rr,0,Math.PI*2,sg.d,1,true); arcPx(x,y,rr,a0,a1,sg.l,2); } } }
     } else if(nb){ arcPx(x,y,RING_R,a0,a1,PH.n[0],3); arcPx(x,y,RING_R,a0,a1,sg.d,2); }      // 排在后面的那一枚:先暗暗地亮着
     else arcPx(x,y,RING_R,a0,a1,inZone?sg.d:PH.v[1],1);
-    if(inZone && v.alt){ const ok=mine && nb.mode==='def', b0=a0-0.1, b1=a1+0.1;      // 攻防交替:手摆在哪一段,那一段就立起一面盾;摆对了(攻击正要砸这里)盾是金色
+    if(inZone && (v.alt||v.guardDemo)){ const ok=(mine && nb.mode==='def') || (!!v.guardDemo && demo), b0=a0-0.1, b1=a1+0.1;      // 攻防交替:手摆在哪一段,那一段就立起一面盾;摆对了(攻击正要砸这里)盾是金色
       glow(sp[0],sp[1],12,ok?PH.g[5]:sg.c,0.5); arcPx(x,y,RING_R+4,b0,b1,PH.n[0],5); arcPx(x,y,RING_R+4,b0,b1,ok?PH.g[5]:sg.l,3); arcPx(x,y,RING_R+4,b0,b1,ok?PH.y[6]:sg.w,1); }
     else if(inZone) diamond(Math.round(x+vd[0]*(RING_R-5)),Math.round(y+vd[1]*(RING_R-5)),2,sg.w);
+    if(v.skillCue===d){ const k=Math.floor(tw*5)%2===0, c1=k?PH.g[6]:PH.g[4], q=[x+vd[0]*(RING_R+12),y+vd[1]*(RING_R+12)], n=[-vd[1],vd[0]];      // 技能就绪:两只手的这一段都亮金色,外面一个金色箭头 = 双拳一起往这边
+      arcPx(x,y,RING_R+5,a0,a1,PH.n[0],4); arcPx(x,y,RING_R+5,a0,a1,c1,2);
+      poly([[q[0]+vd[0]*6,q[1]+vd[1]*6],[q[0]+n[0]*6,q[1]+n[1]*6],[q[0]-n[0]*6,q[1]-n[1]*6]],c1); glow(q[0],q[1],9,PH.g[4],0.5); }
     if(v.silence && laneDir(v.silence)===d){ thick(sp[0]-5,sp[1]-5,sp[0]+5,sp[1]+5,1,PH.g[5]); thick(sp[0]+5,sp[1]-5,sp[0]-5,sp[1]+5,1,PH.g[5]); }
   }
 }
@@ -1212,6 +1225,40 @@ function drawHand(h,v,tw){
   if(bp>0.6) P(x,y-10,sg.w);
   for(const sa of sats) if(sa.front){ glow(sa.x,sa.y,4,sa.c,0.6); R(sa.x-1,sa.y-1,2,2,sa.c); }
 }
+// 示范小人(教学用,第七轮改成火柴人):正面,像照镜子——你的左手在画面左边。一遍遍做当前这一步的动作:
+// 出拳 = 从胸前挥到目标位置再收回;格挡 = 把手撑到那个位置并停住。三条虚线 = 下巴线 / 腰线 / 身体中线,当前这一步要过的那条是金色。
+function drawCoach(v,tw){
+  const c=v.coach; if(!c) return;
+  const h=handKey(c.hand), side=h==='L'?-1:1, sg=SIG[h], cx=160, top=32, lit=c.dir;
+  const headY=top+8, chinY=top+17, shoY=top+21, hipY=top+52, footY=top+84, W2=2;
+  const ph=(tw*(c.block?0.5:0.62))%1;
+  let k, hold;
+  if(c.block){ k=ph<0.18?easeOut(ph/0.18):ph<0.82?1:1-easeIO((ph-0.82)/0.18); hold=ph>=0.18&&ph<0.82; }
+  else { k=ph<0.22?0:ph<0.4?easeOut((ph-0.22)/0.18):ph<0.68?1:1-easeIO((ph-0.68)/0.32); hold=ph>=0.4&&ph<0.68; }
+  withAlpha(0.5,()=>R(cx-44,top-8,88,100,PH.n[0]));                                  // 一块暗底,让线条在任何背景上都清楚
+  line(cx-40,chinY,cx+39,chinY,lit==='u'?PH.g[4]:PH.n[5],true);
+  line(cx-40,hipY+2,cx+39,hipY+2,lit==='d'?PH.g[4]:PH.n[5],true);
+  line(cx,top-4,cx,footY+4,lit==='s'?PH.g[4]:PH.n[5],true);
+  const bone=PH.y[5], dim=PH.y[3];
+  // 腿、躯干、肩、头
+  thick(cx,hipY,cx-9,footY,W2,bone); thick(cx,hipY,cx+9,footY,W2,bone);
+  thick(cx,shoY,cx,hipY,W2,bone); thick(cx-11,shoY,cx+11,shoY,W2,bone);
+  ring(cx,headY,6,bone); ring(cx,headY,5,bone);
+  const arm=(sd,act)=>{ const sx=cx+sd*11, sy=shoY, g=[cx+sd*23,shoY+3], eg=[cx+sd*16,shoY+12];      // 起手:双拳举在肩前(上臂朝外下、前臂朝上)
+    const t=!act?g : lit==='u'?[cx+sd*20,chinY-15] : lit==='d'?[cx+sd*19,hipY+15] : [cx-sd*11,shoY+9];
+    const kk=act?k:0, hx=lerp(g[0],t[0],kk), hy=lerp(g[1],t[1],kk);
+    const et=[(sx+t[0])/2+sd*3,(sy+t[1])/2+(lit==='s'?5:0)], ex=lerp(eg[0],et[0],kk), ey=lerp(eg[1],et[1],kk);      // 肘:从起手的位置移到「肩和目标的中点」附近
+    const col=act?sg.l:dim;
+    thick(sx,sy,ex,ey,W2,col); thick(ex,ey,hx,hy,W2,col);
+    return [hx,hy,g,t]; };
+  const o=arm(-side,false); R(Math.round(o[0])-1,Math.round(o[1])-1,3,3,dim);
+  const a=arm(side,true), hx=a[0], hy=a[1], g=a[2], t=a[3];
+  for(let i=1;i<6;i++){ const q=i/6; if(q>k+0.02) P(lerp(g[0],t[0],q),lerp(g[1],t[1],q),sg.d); }      // 去向:一串点通到目标
+  polyLine([[t[0],t[1]-5],[t[0]+5,t[1]],[t[0],t[1]+5],[t[0]-5,t[1]]],hold?sg.w:sg.d,!hold);
+  glow(hx,hy,hold?13:7,sg.c,hold?0.75:0.4); ell(hx,hy,2.5,2.5,hold?sg.w:sg.l);
+  if(hold){ if(c.block){ const vd=dirVec(h,lit), an=Math.atan2(vd[1],vd[0]); arcPx(hx,hy,8,an-0.9,an+0.9,PH.n[0],4); arcPx(hx,hy,8,an-0.9,an+0.9,PH.g[5],2); }
+    else { const u=(ph-0.4)/0.28; ring(hx,hy,5+u*8,u<0.5?sg.w:sg.l); } }
+}
 // 一枚攻击从出现到落点的时间:平时是关卡的 approach;攻防交替里换段后的第一枚短一些(b.ap)
 function nLead(b,v){ return b.ap||v.approach; }
 function nProg(b,v){ return v.now>=b.tHit ? 1+(v.now-b.tHit)/v.approach : 1-(b.tHit-v.now)/nLead(b,v); }
@@ -1220,7 +1267,7 @@ function noteScreen(b,v,cam,tw){
   if(prog<0) return null;
   const r=railPts(h,cam,fistState(h,v,tw),laneDir(b.lane));
   // 从敌人手里出来时很小,一路长大,砸到圈上时正好是全尺寸:像是朝你扔过来的
-  if(prog<=1){ const q=bez(r,prog); return {x:q[0], y:q[1], s:NOTE_S*(0.3+0.7*Math.pow(prog,1.3)), prog, r}; }
+  if(prog<=1){ const q=bez(r,prog); return {x:q[0], y:q[1], s:NOTE_S*(CUE==='lane' ? 0.16+0.84*Math.pow(prog,1.35) : 0.3+0.7*Math.pow(prog,1.3)), prog, r}; }
   // 没拦住:穿过圈,砸向屏幕下方的你
   const imp=v.impactProg||1.8, k=clamp((prog-1)/(imp-1),0,1.2), e=r.e, hc=HAND_REST[h];
   return {x:e[0]+(hc[0]-e[0])*0.6*k+(e[0]-160)*0.25*k, y:e[1]+(hc[1]-e[1])*0.6*k+34*k*k, s:NOTE_S*(1+0.45*k), prog, r};
@@ -1240,10 +1287,12 @@ function drawNotes(v,cam,tw){
     const q=noteScreen(b,v,cam,tw); if(!q) continue;
     const h=handKey(b.hand), dir=laneDir(b.lane), sg=SIG[h], sc=(b.small?0.8:b.heavy?1.22:1)*q.s;
     let ao=null;                                                 // 防守段:箭头顺着飞行方向,冲着你要挡的那一段圈
-    if(b.mode==='def'){ if(q.prog<=1){ const q0=bez(q.r,Math.max(0,q.prog-0.05)), q1=bez(q.r,Math.min(1,q.prog+0.03)); ao=Math.atan2(q1[1]-q0[1],q1[0]-q0[0]); } else ao=Math.PI/2; }
+    if(b.mode==='def'){ if(CUE==='lane'){ const vd=dirVec(h,dir); ao=Math.atan2(-vd[1],-vd[0]); }      // 同侧直来:箭头从外面压向圈,手撑向那一侧
+    else if(q.prog<=1){ const q0=bez(q.r,Math.max(0,q.prog-0.05)), q1=bez(q.r,Math.min(1,q.prog+0.03)); ao=Math.atan2(q1[1]-q0[1],q1[0]-q0[0]); } else ao=Math.PI/2; }
     if(q.prog<=1){
       // 出手的一闪:看得见是敌人这只拳头扔出来的
-      if(q.prog<0.14){ const u=q.prog/0.14; glow(q.r.s[0],q.r.s[1],13,sg.l,0.7*(1-u)); ring(q.r.s[0],q.r.s[1],3+u*9,u<0.6?sg.w:sg.c); }
+      if(q.prog<0.14){ const u=q.prog/0.14; glow(q.r.s[0],q.r.s[1],13,sg.l,0.7*(1-u)); ring(q.r.s[0],q.r.s[1],3+u*9,u<0.6?sg.w:sg.c);
+        if(q.r.fist) withAlpha(0.7*(1-u),()=>line(q.r.fist[0],q.r.fist[1],q.r.s[0],q.r.s[1],sg.c,true)); }      // 一道细光从敌人拳头连到出现的位置:看得出是谁打的
       // 拖尾:越靠近攻击本体越粗越亮
       for(let j=7;j>=1;j--){ const pp=q.prog-j*0.026; if(pp<=0) continue; const qq=bez(q.r,pp), rr=Math.max(1,Math.round(TOKEN_K*sc*2.1*(1-j/8.5)));
         withAlpha(0.5*(1-j/8),()=>diamond(Math.round(qq[0]),Math.round(qq[1]),rr,j<3?sg.c:sg.d)); }
@@ -1362,7 +1411,7 @@ function drawFx(tw){
   }
 }
 export function battle(v){
-  tgt(WX);
+  tgt(WX); setCue(v.cuePath);
   const tw=v.tw, dt=Math.max(0,Math.min(0.05,tw-(BS.lastTw||tw))); BS.lastTw=tw;
   if(v.seq!==BS.seq) bReset(v.seq);
   updFx(dt);
@@ -1397,7 +1446,7 @@ export function battle(v){
     const bt=Math.floor(v.now/(v.beatMs||500)), c=v.style==='boss'?PH.m[4]:PH.g[5]; BS.dropC=c;
     if(bt!==BS.hotB){ BS.hotB=bt; for(let i=0;i<9;i++) BS.parts.push({x:Math.random()*W,y:H-4-Math.random()*34,vx:(Math.random()-0.5)*8,vy:-44-Math.random()*44,life:1.1,age:0,c,s:Math.random()<0.3?2:1,g:0,glow:2}); }
   }
-  if(v.tutor){ drawFragSprite(160,46+Math.sin(tw*1.8)*3,tw,2.2,true); }
+  if(v.tutor){ if(v.coach){ drawCoach(v,tw); drawFragSprite(96,44+Math.sin(tw*1.8)*2,tw,1.2,true); } else drawFragSprite(160,46+Math.sin(tw*1.8)*3,tw,2.2,true); }
   drawBossSpecials(v,tw,cam);
   drawCracks(v,tw);
   for(const h of ['L','R']) drawRing(h,v,tw);

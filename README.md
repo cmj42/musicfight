@@ -59,7 +59,9 @@ npx serve .
 | **第四章 · 编外** · 一份配额,两份班 | 外差(维护链路 · 以守为主)→ 校准(沙盒 · 血量过阈换节奏型)→ **东闸(防守 · 守闸 90 秒)** → 内心战「观众席」→ BOSS 领班(攻防交替 + **表决加轨**) |
 | **第五章 · 终局** | 敬请期待(编写中) |
 
-**战斗模式(按剧情定,2026-12 第六轮):** 经典对打(攻击砸到的那一刻朝那边出拳)之外,还有三种——**攻防交替**(敌方进攻时把手摆到圆圈亮起的位置挡住,不用挥拳;敌人露出漏洞时出拳,这一段漏掉不掉血)、**强攻**(对面不还手,但有倒计时:网关的警报、边墙的封锁区、漂白要外传的坐标)、**防守**(挡住不掉对面的血,撑到倒计时结束:聚众围捕、东闸)。选关页的每一关后面标着它是哪一种;⚙ → 「战斗模式」可以整体换回「全部经典对打」。
+**战斗模式(按剧情定,2026-12 第六轮):** 经典对打(攻击砸到的那一刻朝那边出拳)之外,还有三种——**攻防交替**(敌方进攻时将手撑向圆圈亮起的方向格挡,不用挥拳;敌人露出漏洞时出拳,这一段漏掉不掉血)、**强攻**(对面不还手,但有倒计时:漂白要外传的坐标)、**防守**(挡住不掉对面的血,撑到倒计时结束:聚众围捕、东闸)。选关页的每一关后面标着它是哪一种;⚙ → 「战斗模式」可以整体换回「全部经典对打」。
+
+**第七轮(2026-12-29,按第一次真人试玩的反馈):** 序章全部是经典对打,新打法一关只加一样——1-3 纯防守(之前自动上一段格挡教学)、2-2 攻防交替、2-3 限时强攻。攻击提示改成在要砸的那一侧出现、直线逼近、由小变大(⚙ → 「攻击提示」可切回旧的弧线);双手图标上移。教学里有人形示范;所有界面默认用大字、按站远了看来排(⚙ → 「文字大小」:最小 36 像素,战斗状态 48,大字 84;小字附注不显示);教学示范是火柴人;战斗里换段只出「格挡」/「出拳」两个大字,换段前一小节按拍给声音预告。姿势提醒(「幅度不够」)只在教学和训练里出现。技能改成一步发动:技能条蓄满后双拳上击 / 下击直接生效(⚙ → 「技能操作」可切回旧的连招)。
 
 每章包含普通关 + BOSS + 一场「内心战」(敌人是你自己的影子),配有过场对话、无脸像素角色、各章专属的像素场景(内网柱廊 / 黄昏城 / 自由地棚屋 / 心象黎明 / 坍塌夜城 / 编外地下拱廊 / 雨夜监控)与专属原创 BGM。
 
@@ -195,7 +197,9 @@ npx serve .
 | **Ch.4 · Off-books** — One quota, two shifts | Field Job (keep a link up; mostly defence) → Calibration (sandbox; the chart switches signature at low HP) → **East Gate (defence, hold for 90 s)** → inner battle "The Audience" → Boss: Foreman (attack / defence + **voices voted in**) |
 | **Chapter 5 · Finale** | Coming soon (in writing) |
 
-**Battle modes (set by the story, round 6, 2026-12):** besides the classic exchange (punch toward an attack the moment it lands) there are three more — **attack / defence** (when the enemy attacks, hold your hand on the lit part of the ring, no punching; when a breach opens, punch — misses in that phase cost nothing), **assault** (the target does not hit back, but a timer runs: the gateway's alarm, the wall's lockdown, Bleach sending your coordinates out) and **defence** (blocks do no damage; last until the timer ends: Swarmed, East Gate). The level list shows each level's mode; ⚙ → "Battle modes" switches everything back to classic.
+**Battle modes (set by the story, round 6, 2026-12):** besides the classic exchange (punch toward an attack the moment it lands) there are three more — **attack / defence** (when the enemy attacks, brace your hand toward the lit side of the ring, no punching; when a breach opens, punch — misses in that phase cost nothing), **assault** (the target does not hit back, but a timer runs: the gateway's alarm, the wall's lockdown, Bleach sending your coordinates out) and **defence** (blocks do no damage; last until the timer ends: Swarmed, East Gate). The level list shows each level's mode; ⚙ → "Battle modes" switches everything back to classic.
+
+**Round 7 (2026-12-29, after the first human playtest):** the prologue is classic fights only, and each later level adds at most one new thing — 1-3 pure defence (preceded by a short block tutorial), 2-2 attack / defence, 2-3 timed assault. Attack cues now appear on the side they will hit and grow as they close in (⚙ → "Attack cues" switches back to the old arcs); the hand markers sit higher. The tutorial has a demonstration figure; every screen uses large text by default, laid out to be read from across the room (⚙ → "Text size": 36 px minimum, 48 px for battle status, 84 px for banners; small footnotes are not drawn); the tutorial demo is a stick figure; a phase change shows only BLOCK / PUNCH, with a one-bar audio count-in before it. Form reminders ("too short") appear only in the tutorial and in training. Skills fire in one step: when the bar is full, both fists up / down triggers the skill directly (⚙ → "Skills" switches back to the old gesture + combo).
 
 Every chapter has normal levels + a boss + an "inner battle" (against your own shadow), with cutscene dialogue, faceless pixel characters, a pixel world per chapter (intranet colonnade / dusk city / freeland stilt-town / mind-dawn / collapsing night city / off-books arcade / rainy CCTV) and original per-track BGM.
 

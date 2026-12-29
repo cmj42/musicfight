@@ -34,9 +34,10 @@ export const CHAPTERS = [
 //   逃脱关(escape:true)可选:escTheme 主题('collapse' 坍塌 / 'intranet' 内网 / 'memory' 记忆)
 //              escBars = 只跑前 N 小节就到出口(不填 = 跑完整首曲子) · escSolidMs = 两面「整墙」之间至少隔多少毫秒
 //              escGapQ = 缺口墙的力度分位门槛(默认 0.52;越大缺口墙越少、单块碎片越多 = 越简单)
-//   战斗模式(第六轮,按剧情定;设置里可以整体关掉,关掉后每一场都是经典对打):
+//   战斗模式(第六轮按剧情定;第七轮放慢引入:序章全是经典,1-3 第一次纯防守(之前有格挡教学),2-2 第一次攻防交替,2-3 第一次限时强攻;
+//   设置里可以整体关掉,关掉后每一场都是经典对打):
 //     不填 alt            = 经典对打:攻击砸到的那一刻朝那边出拳
-//     alt:{ beats:16 }    = 攻防交替:防守 16 拍(把手摆到亮起的位置挡住,不看挥拳)→ 进攻 16 拍(敌人露出漏洞,出拳;漏掉不掉血)→ ……
+//     alt:{ beats:16 }    = 攻防交替:防守 16 拍(手撑向亮起的方向格挡,不看挥拳)→ 进攻 16 拍(敌人露出漏洞,出拳;漏掉不掉血)→ ……
 //     alt:{ def:24, atk:8 } = 两种段各几拍(守多攻少 / 攻多守少);alt.first:'atk' = 从进攻段开始
 //     altHP:数值         = 带 alt 的那一场用的敌人血量(进攻的时间只有一部分,血量要相应少;enemyHP 留给「全部经典对打」)
 //     alt:{ only:'atk' } + limit:秒数 = 强攻战:对面不还手,只有时限——到点没打穿就算输。limitLabel:{zh,en} = 倒计时旁边那行字
@@ -47,17 +48,13 @@ export const LEVELS = [
   { id:'p0', no:'0-0', title:'觉醒之战', subtitle:'先学会出拳', title_en:'Awakening', subtitle_en:'Learn to punch',
     bgm:'music/p0.mid', bpm:132, enemyHP:56, gapMul:2.6, approach:1800,
     noSkills:true, tutorial:true, pre:'opening', post:'after_first1', foe:'enemy01',
-    hint:{ zh:'圆圈亮起哪一段 = 朝那边出拳 · 攻击砸到圆圈的那一刻出手', en:'Lit part of the ring = punch that way · strike the moment the attack lands on it' } },
+    hint:{ zh:'朝亮起的方向出拳 · 攻击触及圆圈时出手', en:'Punch toward the lit side · strike as the attack touches the ring' } },
   { id:'p1', no:'0-1', title:'黑客代理', subtitle:'公司的追兵', title_en:'Hacker Proxy', subtitle_en:'The company’s hound',
     bgm:'music/p1.mid', bpm:128, enemyHP:80, gapMul:2.2, approach:1800,
-    noSkills:true, post:'after_p1', foe:'enemy02',
-    alt:{ beats:16 },                                              // 攻防交替第一课:每 16 拍在「敌方进攻(把手摆到位)」和「漏洞暴露(出拳)」之间换一次
-    hint:{ zh:'攻防交替：敌方进攻 = 把手摆到亮起的位置挡住 · 漏洞暴露 = 朝亮起的方向出拳', en:'Attack / defence: enemy attacks = hold your hand on the lit part to block · breach open = punch toward the lit part' } },
+    noSkills:true, post:'after_p1', foe:'enemy02' },                                   // 第七轮:序章只用经典对打,先把出拳练熟
   { id:'p2', no:'0-2', title:'网关', subtitle:'抢在警报之前', title_en:'The Gateway', subtitle_en:'Beat the alarm',
     bgm:'music/p2.mid', bpm:138, enemyHP:100, gapMul:2.1, approach:1800,
-    noSkills:true, post:'after_p2', foe:'enemy03',
-    alt:{ only:'atk' }, altHP:145, limit:75, limitLabel:{ zh:'警报倒计时', en:'ALARM IN' },          // 强攻战:骇进网关——它不还手,但警报在倒数
-    hint:{ zh:'强攻战：网关不还手 · 朝亮起的方向出拳 · 在警报倒计时结束前打穿', en:'Assault: the gateway won’t hit back · punch toward the lit part · break through before the alarm timer runs out' } },
+    noSkills:true, post:'after_p2', foe:'enemy03' },
   { id:'p3', no:'0-3', title:'内网追兵', subtitle:'甩掉他们', title_en:'Intranet Pursuit', subtitle_en:'Shake them off',
     bgm:'music/p3.mid', bpm:150, enemyHP:120, gapMul:2.0, approach:1800,
     noSkills:true, post:'prologue_end' },
@@ -65,7 +62,7 @@ export const LEVELS = [
   { id:'p4', no:'0-X', title:'逃出内网', subtitle:'冲向出口', title_en:'Out of the Intranet', subtitle_en:'Run for the exit',
     bgm:'music/p4.mid', bpm:172, enemyHP:1, gapMul:3.6, approach:2400,
     escape:true, escTheme:'intranet', escBars:32, escSolidMs:14000, escGapQ:0.66, noSkills:true, pre:'p4_go', post:'',
-    hint:{ zh:'双拳同时向上击 = 向上移动 · 双拳同时向下击 = 向下移动 · 双手平拳交叉 = 砸开封锁', en:'Both fists UP = move up · both fists DOWN = move down · cross both fists = smash the barrier' } },
+    hint:{ zh:'双拳上击 = 上移 · 双拳下击 = 下移 · 平拳交叉 = 砸开封锁', en:'Both fists UP = move up · both fists DOWN = move down · cross both fists = smash the barrier' } },
 
   // 第一章 · 逃亡(红线)。第一个技能(挽留)在 c1_self 末尾才确立 → 本章战斗仍 noSkills。
   // boss:true = 红线组长(红色乱线);self:true = 自我探索(内心世界 mind 背景 + 彩色乱线裹住主角光球)。
@@ -75,19 +72,16 @@ export const LEVELS = [
     hint:{ zh:'红线的人不是二流黑客——盯准了再出拳。', en:'Redline isn’t a script kiddie — read it, then punch.' } },
   { id:'c1_2', no:'1-2', title:'网络边墙', subtitle:'熟悉的结构', title_en:'The Wall', subtitle_en:'A familiar structure',
     bgm:'music/c1_2.mid', bpm:146, enemyHP:110, gapMul:2.2, approach:1800,
-    noSkills:true, post:'c1_after2',
-    alt:{ only:'atk' }, altHP:145, limit:72, limitLabel:{ zh:'封锁区收拢', en:'LOCKDOWN IN' },      // 强攻战:手动开墙,封锁区在收拢
-    hint:{ zh:'强攻战：墙不还手 · 在封锁区收拢前打穿', en:'Assault: the wall won’t hit back · break through before the lockdown closes' } },
+    noSkills:true, post:'c1_after2' },
   { id:'c1_3', no:'1-3', title:'聚众围捕', subtitle:'一起上吧', title_en:'Swarmed', subtitle_en:'All at once',
     bgm:'music/c1_3.mid', bpm:158, enemyHP:130, gapMul:3.0, approach:1800,
     noSkills:true, post:'c1_after3',
     alt:{ only:'def' }, phases:99, abortWave:true, abortFromStart:true, abortAfterMs:60000,   // 防守战:被围住,撑 60 秒(到有人打开一条通道)
     hold:{ label:{ zh:'顶住围捕', en:'HOLD OUT' }, done:{ zh:'有人打开了一条通道', en:'SOMEONE OPENED A CHANNEL' }, sub:{ zh:'[ 私域加密通道 · 已接入 ]', en:'[ private encrypted channel · connected ]' }, wave:{ zh:'——又围上来一圈', en:'— ANOTHER RING CLOSES IN —' }, gate:false, loop:true },
-    hint:{ zh:'防守战：把手摆到亮起的位置挡住 · 撑到倒计时结束', en:'Defence: hold your hand on the lit part to block · last until the timer runs out' } },
+    hint:{ zh:'只守不攻 · 撑满 60 秒', en:'Defence only · last 60 seconds' } },
   { id:'c1_boss', no:'1-B', title:'红线组长', subtitle:'她认得你', title_en:'Redline Lead', subtitle_en:'She knows you',
     bgm:'music/c1_boss.mid', bpm:156, enemyHP:220, gapMul:2.0, approach:1750,
     noSkills:true, boss:true, pre:'c1_boss_pre', post:'c1_boss_post', foe:'redlead',
-    alt:{ beats:16 }, altHP:180,
     special:'beam', specialBars:[8,20,32,40,52,60] },   // 红线横扫:充能 2 拍后横扫半边场地——身体往提示的安全侧偏(闪身)。⚙ 可关。机制只在第一次横扫时用文字说明,之后全靠画面。
   // c1_self = 自我探索:和自己的影子对打(内心世界 mind 背景)。
   //   (想改成横版「穿过记忆」:加 escape:true, escTheme:'memory' 两个字段——像素层的 memory 主题仍然保留可用。)
@@ -101,17 +95,17 @@ export const LEVELS = [
   { id:'c2_1', no:'2-1', title:'自由地', subtitle:'验明正身', title_en:'The Freeland', subtitle_en:'Prove who you are',
     bgm:'music/c2_1.mid', bpm:138, enemyHP:130, gapMul:2.2, approach:1700,
     pre:'c2_intro', post:'c2_after1', foe:'ferry',
-    alt:{ def:16, atk:8 }, altHP:72,                                         // 摆渡在验你:守多攻少
-    hint:{ zh:'技能上线：「挽留」就绪时，双拳同时向下击 = 打开技能窗 → 按亮起的轨道依次出拳 = 回血', en:'Skills are live: when Tether is READY, both fists DOWN = open its window → punch the lit lanes in order = heal' } },
+    hint:{ zh:'技能条蓄满后：双拳下击 = 发动「挽留」（回血）', en:'When the skill bar is full: both fists down = fire Tether (heal)' } },
   { id:'c2_2', no:'2-2', title:'模拟墙', subtitle:'复刻的事故现场', title_en:'Sim Wall', subtitle_en:'A replayed accident',
     bgm:'music/c2_2.mid', bpm:150, enemyHP:150, gapMul:2.1, approach:1650,
     pre:'c2_before2', post:'c2_after2',
-    alt:{ atk:24, def:8, first:'atk' }, altHP:180 },                             // 自追踪防火墙:主要是拆,它隔一阵反扑一次
+    alt:{ atk:24, def:8, first:'atk' }, altHP:180,
+    hint:{ zh:'破绽出现 = 出拳 · 敌方进攻 = 格挡', en:'Breach open = punch · enemy attacks = block' } },                             // 自追踪防火墙:主要是拆,它隔一阵反扑一次
   { id:'c2_3', no:'2-3', title:'悬赏入口', subtitle:'有人卖了你的坐标', title_en:'Bounty Portal', subtitle_en:'Someone sold your coords',
     bgm:'music/c2_3.mid', bpm:152, enemyHP:170, gapMul:2.0, approach:1600,
     pre:'c2_before3', post:'c2_after3', foe:'bleach',
     alt:{ only:'atk' }, altHP:160, limit:70, limitLabel:{ zh:'坐标外传', en:'COORDS SENT IN' },      // 强攻战:抢在漂白把消息发出去之前骇掉他
-    hint:{ zh:'强攻战：抢在漂白把坐标发出去之前骇掉他', en:'Assault: hack Bleach before he sends your coordinates out' } },
+    hint:{ zh:'限时强攻 · 在坐标发出之前击破', en:'Timed assault · break him before the coordinates go out' } },
   { id:'c2_boss', no:'2-B', title:'摆渡', subtitle:'管理员的处置', title_en:'Ferry', subtitle_en:'The keeper’s judgment',
     bgm:'music/c2_boss.mid', bpm:174, enemyHP:260, gapMul:2.2, approach:1700,      // 三拍子
    
@@ -146,7 +140,7 @@ export const LEVELS = [
   { id:'c3_escape', no:'3-X', title:'坍塌穿梭', subtitle:'跟着节拍跳', title_en:'Collapse Run', subtitle_en:'Jump on the beat',
     bgm:'music/c3_escape.mid', bpm:168, enemyHP:1, gapMul:2.3, approach:1500,
     escape:true, noSkills:true, pre:'', post:'c3_rescue',
-    hint:{ zh:'双拳同时向上击 = 向上移动 · 双拳同时向下击 = 向下移动 · 双手平拳交叉 = 砸开堵死的墙', en:'Both fists UP = move up · both fists DOWN = move down · cross both fists = smash a blocked wall' } },
+    hint:{ zh:'双拳上击 = 上移 · 双拳下击 = 下移 · 平拳交叉 = 砸开堵死的墙', en:'Both fists UP = move up · both fists DOWN = move down · cross both fists = smash a blocked wall' } },
 
   // 第四章 · 编外(反抗军)。技能「降噪」在 c4_self 末确立;模块「结余」(id balance)在 c4_salvage 从 D-302 的协议残段接入。
   // c4_3 = 守闸战:强制 90 秒(abortFromStart+holdOnly)。波次打不完;屏上有倒计时条;到 0 = 闸门落下(金色收场,非爆破)→ post。
@@ -166,7 +160,7 @@ export const LEVELS = [
     phases:99, abortWave:true, abortFromStart:true, abortAfterMs:90000,
     alt:{ only:'def' },                                            // 防守战:东闸保持开启 90 秒
     pre:'c4_before3', post:'c4_after3',
-    hint:{ zh:'防守战：把手摆到亮起的位置挡住 · 守住东闸 90 秒', en:'Defence: hold your hand on the lit part to block · hold the east gate for 90 seconds' } },
+    hint:{ zh:'只守不攻 · 守住东闸 90 秒', en:'Defence only · hold the gate for 90 seconds' } },
   { id:'c4_self', no:'4-S', title:'观众席', subtitle:'好吵', title_en:'The Audience', subtitle_en:'So loud',
     bgm:'music/c4_self.mid', bpm:160, enemyHP:220, gapMul:1.9, approach:1600,
     self:true, pre:'c4_self_pre', post:'c4_self_post' },
@@ -174,7 +168,7 @@ export const LEVELS = [
     bgm:'music/c4_boss.mid', bpm:144, enemyHP:300, gapMul:1.6, approach:1650,
     boss:true, vote:true, pre:'', post:'c4_boss_post', foe:'foreman',
     alt:{ beats:16 }, altHP:210,
-    hint:{ zh:'「规矩」不变不投票；会场在表决加轨——技能窗开「降噪」，按掉他们的乐器。', en:'The Rule never votes. The floor keeps voting voices in — open Denoise to mute their instruments.' } },
+    hint:{ zh:'「规矩」不变不投票；会场在表决加轨——发动「降噪」，按掉他们的乐器。', en:'The Rule never votes. The floor keeps voting voices in — open Denoise to mute their instruments.' } },
 ];
 
 // ---- lookups ----

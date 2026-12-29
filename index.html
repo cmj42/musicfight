@@ -98,9 +98,16 @@
   <div class="row"><label>左手线 → L-hand</label><input id="cfgLineLeft" type="range" min="0" max="0.8" step="0.02"><span class="val" id="vLineLeft"></span></div>
   <div class="row"><label>右手线 ← R-hand</label><input id="cfgLineRight" type="range" min="0" max="0.8" step="0.02"><span class="val" id="vLineRight"></span></div>
   <div class="tip">四条判定线（调试叠加里可见）：终点越过线才算（起点不限）；位置判定时这四条线就是三个区的边界。高线/低线=高低拳上下界（身高比）；左/右手线=平拳要越过身体中线多远（身宽比）。<br>Four judgment lines (visible in the debug overlay): a swing must end past a line (any start); in Position mode they are the zone borders.</div>
+  <div class="row"><label>攻击提示 Attack cues</label>
+    <select id="cfgCuePath"><option value="lane">同侧直来 · 由小变大 Same-side lanes</option><option value="arc">弧线（旧）Arcs from the enemy (old)</option></select></div>
+  <div class="tip">同侧直来：攻击在它要砸的那一侧出现，沿直线逼近、由小变大，双手图标的位置也高一些。弧线（旧）：攻击从敌人拳头沿弧线绕到圈上。<br>Same-side lanes: each attack appears on the side it will hit and grows as it closes in. Arcs (old): attacks curve from the enemy’s fist to the ring.</div>
+  <div class="row"><label>文字大小 Text size</label>
+    <select id="cfgBigText"><option value="1">大 · 站远也能看清 Large</option><option value="0">标准 Standard</option></select></div>
+  <div class="row"><label>技能操作 Skills</label>
+    <select id="cfgSkillMode"><option value="simple">一步发动 · 双拳上击 / 下击 One gesture</option><option value="combo">连招（旧）· 手势开窗再打连招 Gesture + combo (old)</option></select></div>
   <div class="row"><label>战斗模式 Battle modes</label>
     <select id="cfgModes"><option value="1">按剧情 By story · 攻防 / 强攻 / 防守</option><option value="0">全部经典对打 Classic only</option></select></div>
-  <div class="tip">按剧情：有的关是攻防交替（敌人进攻时把手摆到亮起的位置挡住，露出漏洞时出拳），有的关只攻（限时打穿），有的关只守（撑到倒计时结束）。选「全部经典对打」则每一场都是看准时机出拳。<br>By story: some fights alternate defence (hold your hand on the lit part) and attack (punch the breach), some are attack-only against a time limit, some defence-only until a timer runs out. Classic only: every fight is punch-on-arrival.</div>
+  <div class="tip">按剧情：有的关是攻防交替（敌人进攻时将手撑向亮起的方向格挡，露出漏洞时出拳），有的关只攻（限时打穿），有的关只守（撑到倒计时结束）。选「全部经典对打」则每一场都是看准时机出拳。<br>By story: some fights alternate defence (hold your hand on the lit part) and attack (punch the breach), some are attack-only against a time limit, some defence-only until a timer runs out. Classic only: every fight is punch-on-arrival.</div>
   <div class="row"><label>BOSS 特殊攻击 Specials</label>
     <select id="cfgSpecials"><option value="1">开 On · 闪身/静止</option><option value="0">关 Off</option></select></div>
   <div class="tip">红线组长的「红线横扫」：充能时身体往提示的一侧偏（闪身）；摆渡的「验明正身」：扫描那一小节里别出拳。键盘出拳模式下 ←/→ = 闪身。<br>Redline Lead's sweep: lean your whole body to the cued side; Ferry's scan: no punches while it passes. In keyboard mode ←/→ = lean.</div>
@@ -320,6 +327,9 @@ const cfg = {
   mirror:true, debug:false,
   lang:'zh',              // 'zh' | 'en' — set from saveData.settings on boot
   modes:true,             // 按剧情换战斗模式(攻防交替 / 强攻 / 防守);关 = 每一场都是经典对打
+  cuePath:'lane',         // 攻击提示的走法:'lane' = 在要砸的那一侧出现、直线逼近、由小变大(第七轮起默认) / 'arc' = 旧的弧线
+  bigText:true,           // 大字:战斗提示、对话、教学文字放大(站在两米外也看得清)
+  skillMode:'simple',     // 技能怎么放:'simple' = 蓄满后双拳上击 / 下击直接发动(第七轮起默认) / 'combo' = 旧的两段式:手势开技能窗,再按顺序打完连招
   specials:true,          // BOSS 特殊攻击:红线横扫(身体往安全侧偏 = 闪身)/ 验明正身扫描(保持静止)
   leanThresh:0.45,        // 闪身判定:肩中点偏离站位中心多少个肩宽算「偏过去」
   art:'pixel',            // 画面风格:'pixel'(像素,默认) | 'classic'(经典霓虹,旧画面)
@@ -329,7 +339,7 @@ const cfg = {
 function T(key, ...args){ return i18nT(key, cfg.lang, ...args); }
 // Control-tuning params that the Settings screen persists to localStorage.
 const TUNABLE_KEYS = ['mode','judge','triggerLevel','resetLevel','minCutoff','beta','dCutoff','velWindow',
-  'minGap','trajWindow','lineHigh','lineLow','lineLeft','lineRight','requireCross','calibration','autoCal','mirror','poseModel','approachMul','fxMode','keyPunch','goodWindow','volume','musicVol','sfxVol','art','crt','specials','modes','leanThresh','duelLen'];
+  'minGap','trajWindow','lineHigh','lineLow','lineLeft','lineRight','requireCross','calibration','autoCal','mirror','poseModel','approachMul','fxMode','keyPunch','goodWindow','volume','musicVol','sfxVol','art','crt','specials','modes','cuePath','bigText','skillMode','leanThresh','duelLen'];
 // 第四轮把出拳判定整体放松:存档里还是「旧默认值」的项自动换成新默认,玩家手动调过的不动
 const JUDGE_V4 = { calibration:[-120,0] };   // 第五轮:判定时刻从「手过线」改成「拳到位」(晚约 130ms),旧默认校准 -120 → 0;手动校准过的不动
 const JUDGE_V3 = { triggerLevel:[4.0,3.2], resetLevel:[2.4,1.9], minGap:[200,110], lineHigh:[-0.32,-0.2], lineLow:[0.64,0.56], lineLeft:[0.15,0.08], lineRight:[0.15,0.08] };
@@ -969,7 +979,8 @@ function updateMusic(){                             // 每帧:铺底该是哪一
   if(!actx||paused) return;
   const w=bedWanted(); if(w!==undefined) Music.bed(w&&w.meta?w.key:null, w||{});
   if(phase==='game'){ const now=gameNow();
-    Music.fx({ lp: activeScan(now) ? 700 : (silenceLane && now<silenceUntil) ? 2600 : 20000, duck: skillState.active ? 0.78 : 1 }); }
+    const af=altFx(now);
+    Music.fx({ lp: activeScan(now) ? 700 : (silenceLane && now<silenceUntil) ? 2600 : af ? af.lp : 20000, duck: (skillState.active ? 0.78 : 1)*(af?af.duck:1), now:!!af }); }
 }
 
 /* ============================================================
@@ -1053,7 +1064,7 @@ let gmenu=null;                         // active gesture menu (pause / training
 let pauseMenuOpen=false;                // pause overlay is up (game frozen behind it)
 let crossStart=0, pauseGestArmed=true, pauseGestT=0;  // cross-arms hold + pause-nav debounce (wall-clock)
 let noSkills=false;                     // true = this battle has no skills (序章技能未解锁)
-let altOn=false, altBeats=16, altMode=null, altIdx=-1, altBannerUntil=-1e9, altHeavy=-1, guardT=0;
+let altOn=false, altBeats=16, altMode=null, altIdx=-1, altBannerUntil=-1e9, altHeavy=-1, guardT=0, altCueKey=-1;
 let altSeq=['def','atk'], altLen=[16,16], altOnly=null;      // 段的顺序 / 各自几拍 / 整场只有一种段(alt.only)
 let limitAt=0, limitTot=0;                                 // 强攻战的时限(关卡 limit 秒):到点敌人还没倒 = 失败   // 攻防交替(关卡带 alt 的那一场)
 let battleHint='', hintUntil=0;         // brief on-screen hint at battle start (wall-clock)
@@ -1111,7 +1122,12 @@ function startLevel(idx){
   if(lv.pre){ playScene(lv.pre); return; }   // 战前过场永远播(死亡重试走 enterGame 不经此处;重玩章节剧情不该被吞——点击可快速跳过)
   beginLevelBattle();
 }
-function beginLevelBattle(){ startGetReady(); }   // teaching is driven by the opening scene chain, not here
+// 第一次打带防守的关(按剧情是 1-3 聚众围捕)之前,先上一段格挡教学;学完或跳过后不再出现(存档里的 guardTaught)。
+function needGuardTut(){ const lv=LEVELS[currentLevel]; return !trainingMode && cfg.modes!==false && !!lv && !!lv.alt && lv.alt.only!=='atk' && !!saveData && !saveData.guardTaught; }
+function beginLevelBattle(){
+  if(needGuardTut()){ tutReset(TUT_BLOCK); tutAfter=()=>{ saveData.guardTaught=true; writeSaveData(saveData); startGetReady(); }; storyTeaching=false; phase='tutorial'; return; }
+  startGetReady();
+}
 // "站好确认" ready-gate: give the player time to stand in frame before story/level starts
 function readyThen(fn){ pendingStart=fn; phase='getset'; }
 function confirmReady(){ const fn=pendingStart; pendingStart=null; if(fn) fn(); }
@@ -1169,7 +1185,7 @@ function skipScene(){                                                  // 直接
 }
 function onSceneEnd(id, next, stateNext){
   if(next==='battle'){ beginLevelBattle(); }              // current level's battle
-  else if(next==='tutorial'){ storyTeaching=true; phase='tutorial'; tutStep=0; tutReps=0; tutFlash=null; tutHoldUntil=0; }  // 碎片教学
+  else if(next==='tutorial'){ storyTeaching=true; phase='tutorial'; tutReset(); }  // 碎片教学
   else if(next==='level'){ startLevel(currentLevel+1); }  // advance to next level
   else if(next==='menu_state'){ openStateMenu(()=>{ if(stateNext) playScene(stateNext); else phase='menu'; }); }   // 自检界面 → 关掉后接 stateNext 指定的过场
   else if(next && SCENES[next]){ playScene(next); }       // chain another scene
@@ -1178,14 +1194,29 @@ function onSceneEnd(id, next, stateNext){
 let getReadyWall=0;                // wall-clock ms when the countdown started
 const TUT_NEED=2;                  // successful reps required per move
 let tutStep=0, tutReps=0, tutFlash=null, tutHoldUntil=0;   // tutFlash = {ok, txt, t}; tutHoldUntil = celebrate-then-advance
-const TUTORIAL=[   // cue = 挥拳判定的说法 · cueP = 位置判定的说法
-  {hand:'left', lane:'high', name:'左上拳', cue:'左拳往上挥，挥过下巴高的高线',     cueP:'左手举到下巴以上',       name_en:'Left High',  cue_en:'Left fist up — past the high line (chin height)', cueP_en:'Raise your left hand above your chin'},
-  {hand:'left', lane:'mid',  name:'左中拳', cue:'左拳向右横挥，越过身体中线',       cueP:'左手横到身体另一侧',     name_en:'Left Mid',   cue_en:'Left fist swing right — cross center',            cueP_en:'Move your left hand across your body'},
-  {hand:'left', lane:'low',  name:'左下拳', cue:'左拳往下压，低过腰线',             cueP:'左手放到腰线以下',       name_en:'Left Low',   cue_en:'Left fist down — below the low line',             cueP_en:'Drop your left hand below your waist line'},
-  {hand:'right',lane:'high', name:'右上拳', cue:'右拳往上挥，挥过下巴高的高线',     cueP:'右手举到下巴以上',       name_en:'Right High', cue_en:'Right fist up — past the high line (chin height)', cueP_en:'Raise your right hand above your chin'},
-  {hand:'right',lane:'mid',  name:'右中拳', cue:'右拳向左横挥，越过身体中线',       cueP:'右手横到身体另一侧',     name_en:'Right Mid',  cue_en:'Right fist swing left — cross center',            cueP_en:'Move your right hand across your body'},
-  {hand:'right',lane:'low',  name:'右下拳', cue:'右拳往下压，低过腰线',             cueP:'右手放到腰线以下',       name_en:'Right Low',  cue_en:'Right fist down — below the low line',            cueP_en:'Drop your right hand below your waist line'},
+const TUT_PUNCH=[   // cue = 挥拳判定的说法 · cueP = 位置判定的说法
+  {hand:'left', lane:'high', name:'左上拳', cue:'左拳上挥，过下巴',   cueP:'左手举过下巴',     name_en:'Left High',  cue_en:'Left fist up, past your chin',        cueP_en:'Raise your left hand above your chin'},
+  {hand:'left', lane:'mid',  name:'左横拳', cue:'左拳横挥，过中线',   cueP:'左手横过中线',   name_en:'Left Cross', cue_en:'Left fist across, past your centre',   cueP_en:'Move your left hand across your body'},
+  {hand:'left', lane:'low',  name:'左下拳', cue:'左拳下压，过腰线',   cueP:'左手低过腰线',     name_en:'Left Low',   cue_en:'Left fist down, below your waist',     cueP_en:'Drop your left hand below your waist'},
+  {hand:'right',lane:'high', name:'右上拳', cue:'右拳上挥，过下巴',   cueP:'右手举过下巴',     name_en:'Right High', cue_en:'Right fist up, past your chin',       cueP_en:'Raise your right hand above your chin'},
+  {hand:'right',lane:'mid',  name:'右横拳', cue:'右拳横挥，过中线',   cueP:'右手横过中线',   name_en:'Right Cross',cue_en:'Right fist across, past your centre',  cueP_en:'Move your right hand across your body'},
+  {hand:'right',lane:'low',  name:'右下拳', cue:'右拳下压，过腰线',   cueP:'右手低过腰线',     name_en:'Right Low',  cue_en:'Right fist down, below your waist',    cueP_en:'Drop your right hand below your waist'},
 ];
+// 格挡教学(第一次打带防守的关之前):不必挥拳,将手撑向亮起的方向并停住。四步各两次。
+const TUT_BLOCK=[
+  {hand:'left', lane:'high', block:true, name:'左手上挡', cue:'左手撑向上方，停住',   name_en:'Left High Block',  cue_en:'Brace your left hand upward and hold'},
+  {hand:'right',lane:'mid',  block:true, name:'右手横挡', cue:'右手撑过中线，停住',   name_en:'Right Cross Block',cue_en:'Brace your right hand across and hold'},
+  {hand:'left', lane:'low',  block:true, name:'左手下挡', cue:'左手撑向下方，停住',   name_en:'Left Low Block',   cue_en:'Brace your left hand downward and hold'},
+  {hand:'right',lane:'high', block:true, name:'右手上挡', cue:'右手撑向上方，停住',   name_en:'Right High Block', cue_en:'Brace your right hand upward and hold'},
+];
+const TUT_BLOCK_MS=420;            // 手在那一侧停够这么久 = 挡住一次;之后要先把手收回来才算下一次
+let TUTORIAL=TUT_PUNCH, tutAfter=null, tutDw=0, tutOut=true, tutBT=0;
+function tutReset(list){ TUTORIAL=list||TUT_PUNCH; tutAfter=null; tutStep=0; tutReps=0; tutFlash=null; tutHoldUntil=0; tutDw=0; tutOut=true; tutBT=0; }
+function tutFinish(){                                   // 教学走完(或被跳过)之后去哪
+  if(tutAfter){ const f=tutAfter; tutReset(); f(); }
+  else if(storyTeaching){ storyTeaching=false; playScene('after_tutorial'); }
+  else if(!noSkills) startSkillTutorial(); else startGetReady();   // 序章无技能 → 跳过技能教学
+}
 function tutName(g){ return (cfg.lang==='en' && g.name_en) ? g.name_en : g.name; }
 function tutCue(g){ const p=cfg.judge==='position'; return cfg.lang==='en' ? ((p?g.cueP_en:g.cue_en)||g.cue_en) : ((p?g.cueP:g.cue)||g.cue); }
 
@@ -1619,6 +1650,7 @@ function startSkillFromSlot(slot, now, ev=null){
   shake=Math.min(shake+14,22);
   pops.push({x:cv.width/2,y:cv.height*0.42,txt:(cfg.lang==='en'&&def.name_en)?def.name_en:def.name,col:'--gold',t:now});
   pxEv('skillOpen',{color:PX.skillColor(def.id)});
+  if(cfg.skillMode!=='combo'){ resolveSkill(true, now); return true; }      // 第七轮 · 一步发动:手势做对就直接生效,没有技能窗和连招
   playSkillOpenCue(def);   // obvious rhythmic motif in this skill's timbre = "技能窗打开了"
   return true;
 }
@@ -1717,6 +1749,9 @@ function handleSkillTutorialPunch(hand,lane,now){
     const L=skillTut.trigger.left, R=skillTut.trigger.right;
     if(L&&R && now-L.t<=800 && now-R.t<=800 && Math.abs(L.t-R.t)<=550){
       if(L.lane===def.triggerLane && R.lane===def.triggerLane){
+        if(cfg.skillMode!=='combo'){ playSkillSuccessSfx(def); skillTut.slotIndex++;
+          if(skillTut.slotIndex>=2){ if(storyTeaching){ storyTeaching=false; playScene('after_tutorial'); } else startGetReady(); return; }
+          skillTut={slotIndex:skillTut.slotIndex,mode:'trigger',seqIndex:0,trigger:{left:null,right:null},flash:{ok:true,t:now,txt:T('skilltut.next')}}; return; }
         skillTut.mode='sequence'; skillTut.seqIndex=0; skillTut.flash={ok:true,t:now,txt:T('skilltut.opened')};
       }else{
         skillTut.flash={ok:false,t:now,txt:T('skilltut.trig', triggerLabel(def))};
@@ -1825,7 +1860,7 @@ function enterGame(){
   hintUntil = battleHint ? performance.now()+6500 : 0;                // show the start-of-battle hint a few sec
   balls=[];particles=[];beams=[];pops=[];
   score=0;combo=0;maxCombo=0;enemyHP=levelMaxHP;playerHP=MAX_PLAYER_HP;
-  altMode=null; altIdx=-1; altBannerUntil=-1e9; altHeavy=-1; guardT=0;
+  altMode=null; altIdx=-1; altBannerUntil=-1e9; altHeavy=-1; guardT=0; altCueKey=-1;
   hpLockUntil=-1e9; battleWave=1; waveBannerTxt=''; waveBreakUntil=-1e9;    // 车轮战/延音/爆破中断全部复位(开场倒数时游戏时钟是负的:用 -1e9,别让「延音锁血」「无敌闪烁」在开场亮一下)
   abortArmed=false; abortDeadline=0; aborting=false; abortUntil=0;
   escapeMode=false; escObs=[]; playerLane='mid'; laneFrom='mid'; laneMoveT=-1e9; invulnUntil=-1e9; escHands={left:null,right:null};
@@ -2028,7 +2063,7 @@ function doMenu(act){
   }
   if(phase==='training'){ if(act==='up') gnavUp(); else if(act==='down') gnavDown(); else if(act==='mid') gnavConfirm(); return; }  // 训练选曲手势
   if(phase==='intro'){
-    if(act==='up'){ phase='tutorial'; tutStep=0; tutReps=0; tutFlash=null; tutHoldUntil=0; }   // 双拳上击 = 进入教学
+    if(act==='up'){ phase='tutorial'; tutReset(); }   // 双拳上击 = 进入教学
     else { startGetReady(); }                                                   // 双拳下击 = 跳过
   } else if(phase==='gameover'){
     if(act==='up'){ if(trainingMode) enterGame(); else if(win) proceedAfterWin(); else enterGame(); }   // 训练/失败=再来 · 胜=继续
@@ -2505,21 +2540,37 @@ function learnOffset(d, w){
 const GUARD_PRE=400, GUARD_NEED=80, GUARD_LATE=380, ALT_GAP=2, ALT_PEEK=200;
 function altLive(){ return altOn && phase==='game' && !escapeMode && !trainingMode; }
 function altPhaseAt(t){
-  const beat=60000/(cfg.bpm||BATTLE_BPM), lead=beat*4, k=Math.max(0,t-lead);
+  const beat=60000/(cfg.bpm||BATTLE_BPM), lead=0, k=Math.max(0,t-lead);      // 第七轮:段从曲子第一拍算起,换段正好落在乐句(四小节)的交界上
   if(altOnly){ const i=Math.floor(k/(beat*16));                                    // 整场一种段:没有换段,每 16 拍算一小节段(只用来安排重击)
     return { idx:0, mode:altOnly, pos:k/beat, start:lead, end:Infinity, len:16, only:true, hk:i, hpos:k/beat-i*16 }; }
   const cyc=(altLen[0]+altLen[1])*beat, c=Math.floor(k/cyc), second=(k-c*cyc)>=altLen[0]*beat, s0=lead+c*cyc+(second?altLen[0]*beat:0), L=altLen[second?1:0], idx=c*2+(second?1:0);
   return { idx, mode:altSeq[second?1:0], pos:(t<lead?0:(t-s0)/beat), start:s0, end:s0+L*beat, len:L, hk:idx, hpos:(t<lead?0:(t-s0)/beat) };
 }
+function altAudioAt(ms){ return (ms + t0 - audioLeadMs())/1000; }      // 游戏时钟上的某一刻 → 该在 AudioContext 的哪一刻发声(扣掉输出延迟,听到时正好在拍上)
+// 换段的声音(第七轮):换段前一小节按拍给四声预告——去「出拳」一级一级往上,去「格挡」一级一级往下,最后一拍加一个八分的赶拍,像曲子里的过门;
+// 换段那一拍:底鼓 + 一记重音(出拳 = 明亮上行,格挡 = 低沉下行)。音高吸附到曲子当前的调上;同时音乐自己在最后一拍收一下、换段时放开(见 altFx)。
+function altCountIn(ph){
+  const bt=60000/(cfg.bpm||BATTLE_BPM), toAtk=ph.mode==='def', up=[392,466.16,587.33,783.99], dn=[783.99,587.33,466.16,392], seq=toAtk?up:dn, tNow=actx.currentTime+0.005;
+  for(let i=0;i<4;i++){ const at=Math.max(tNow, altAudioAt(ph.end-(4-i)*bt)); if(at>tNow+bt*4.5/1000) continue;
+    sfxTone(at,seq[i],0.11,0.10,'square',0,4200); scheduleNoise(at,0.05,0.07,0,'highpass',5200);
+    if(i===3){ const at2=at+bt/2000; sfxTone(at2,seq[3]*(toAtk?1.189:0.841),0.09,0.09,'square',0,4200); scheduleNoise(at2,0.05,0.07,0,'highpass',5200); } }
+  const hit=Math.max(tNow, altAudioAt(ph.end)); scheduleKick(hit,1.0);
+  if(toAtk){ sfxTone(hit,587.33,0.10,0.11,'square',0,6000); sfxTone(hit+0.08,880,0.12,0.11,'square',0,6500); sfxTone(hit+0.16,1174.66,0.22,0.11,'square',0,7000); scheduleNoise(hit,0.38,0.09,0,'highpass',6000); }
+  else { sfxTone(hit,293.66,0.16,0.13,'sawtooth',0,1900); sfxTone(hit+0.12,196,0.30,0.13,'sawtooth',0,1500); scheduleNoise(hit,0.16,0.10,0,'bandpass',1700); }
+}
+function altFx(now){                                   // 音乐自己的提示:换段前最后一拍低通收紧、音量让一点;换段后半拍内放开
+  if(!altLive() || altOnly) return null; const ph=altPhaseAt(now), bt=60000/(cfg.bpm||BATTLE_BPM), rem=ph.end-now;
+  if(rem<=bt && rem>0){ const q=1-rem/bt; return { lp:20000*Math.pow(0.045,q), duck:1-0.28*q }; }
+  return null;
+}
 function altTick(now){
   if(!altLive()){ altMode=null; return; }
   const ph=altPhaseAt(now);
+  if(!ph.only && actx && !paused){ const bt=60000/(cfg.bpm||BATTLE_BPM);      // 进入一段的最后五拍时,把预告和换段重音一次排好
+    if(ph.end-now<=bt*5 && ph.end-now>bt*0.2 && altCueKey!==ph.idx){ altCueKey=ph.idx; altCountIn(ph); } }
   if(ph.idx!==altIdx || ph.mode!==altMode){
     const first=altMode===null; altIdx=ph.idx; altMode=ph.mode; altBannerUntil=now+(first?3000:1700);
     pxEv('phase',{mode:ph.mode, first});
-    if(actx && !first){ const t=actx.currentTime+0.01;
-      if(ph.mode==='atk'){ scheduleTone(t,659.25,0.09,0.07,'square',0,5000); scheduleTone(t+0.09,987.77,0.14,0.07,'square',0,6000); }
-      else { scheduleTone(t,311.13,0.12,0.08,'sawtooth',0,1800); scheduleTone(t+0.11,233.08,0.18,0.08,'sawtooth',0,1400); } }
   }
   const dtw=Math.max(0,Math.min(100, now-(guardT||now))); guardT=now;
   for(const b of balls){
@@ -2584,7 +2635,7 @@ function registerPunch(hand, lane, now, hitT){
   }
   if (phase==='tutorial'){
     if(tutHoldUntil) return;                    // during the 完成 celebration, ignore input
-    const g=TUTORIAL[tutStep];
+    const g=TUTORIAL[tutStep]; if(!g || g.block) return;          // 格挡教学不看挥拳
     beams.push({ y, col, t:now, hand, lane, reach:SPAWNX() });
     burst(HITX(), y, col, 16);
     if(hand===g.hand && lane===g.lane){
@@ -2884,7 +2935,7 @@ function processHand(side, w, sho, body, now, C){
   if(h.shortSwing && !h.shortSwing.told && now>=h.shortSwing.at){ const ss=h.shortSwing; ss.told=true;   // 教学:朝正在教的那个方向明显挥了、0.26 秒后确实没到位,才提示「幅度不够」
     if(arrive && C.main && !paused && started && phase==='tutorial' && (h.lastFire||-1e9)<ss.t0-60 && !h.arr.land && !h.arr.zone){
       const g=TUTORIAL[tutStep];
-      if(g && g.hand===side && (g.lane==='high' ? ss.up>=0.3 : g.lane==='low' ? -ss.up>=0.3 : ss.inw>=0.35))
+      if(g && !g.block && g.hand===side && (g.lane==='high' ? ss.up>=0.3 : g.lane==='low' ? -ss.up>=0.3 : ss.inw>=0.35))
         pops.push({x:HITX()+90, y:laneY(g.lane), txt:T('punch.nocross'), col:'--dim', t:now, hand:side, kind:'line'});
     } }
   // 3) a trigger starts a swing capture; we classify at the swing's APEX (the farthest
@@ -2928,7 +2979,7 @@ function finishSwing(side, h, body, now, C){
     if(now-(h.lastValid||-1e9)<cfg.minGap) return;                // 同一只手 110ms 内不重复记
     h.lastValid=now; h.lastFire=now;
     C.sink(side, cls.lane, now, p.tCross??p.tApex??p.t0);          // 第四轮:判定时刻 = 手过线的那一刻(以前是开始加速的时刻,系统性偏早)
-  } else if(C.main && !cls.ret && p.maxD>0.45*body.shoW && (phase==='game'||phase==='tutorial')){   // 明显挥了一拳但没过线才提示;收拳不提示
+  } else if(C.main && !cls.ret && p.maxD>0.45*body.shoW && (phase==='tutorial'||phase==='practice'||(phase==='game'&&trainingMode))){   // 明显挥了一拳但没过线才提示;收拳不提示。第七轮:姿势提醒只在教学和训练里给,剧情战斗里不打扰
     pops.push({x:HITX()+90, y:laneY(cls.lane), txt:T('punch.nocross'), col:'--dim', t:now, hand:side, kind:'line'});
   }
 }
@@ -2937,9 +2988,18 @@ function update(now, dt){
   if (paused) { lastDetT=now; return; }   // game logic is gated by phase below; cleanup still runs in gameover
   updateGesture();                        // 对话里被延后的「上一句」
   if(phase==='gameover' && win && !trainingMode && winAutoAt && performance.now()>winAutoAt){ winAutoAt=0; proceedAfterWin(); return; }  // 剧情胜利 → 自动续
+  if (phase==='tutorial' && !tutHoldUntil && !paused){                // 格挡教学:手撑到亮起的那一侧并停住 = 一次
+    const g=TUTORIAL[tutStep];
+    if(g && g.block){ const inZ=hands[g.hand].zone===g.lane, d=Math.max(0,Math.min(100,now-(tutBT||now))); tutBT=now;
+      if(!inZ){ tutOut=true; tutDw=0; }
+      else if(tutOut){ tutDw+=d;
+        if(tutDw>=TUT_BLOCK_MS){ tutOut=false; tutDw=0; tutReps++; playPunchSfx('perfect',g.hand); pxEv('hit',{hand:g.hand,lane:g.lane,perfect:true});
+          if(tutReps>=TUT_NEED){ tutFlash={ok:true, t:now, txt:T('tut.done')}; tutHoldUntil=now+1100; }
+          else tutFlash={ok:true, t:now, txt:T('tut.blockAgain', tutReps, TUT_NEED)}; } } }
+  }
   if (phase==='tutorial' && tutHoldUntil && now>=tutHoldUntil){   // celebration done → next move
     tutHoldUntil=0; tutReps=0; tutStep++;
-    if(tutStep>=TUTORIAL.length){ if(storyTeaching){ storyTeaching=false; playScene('after_tutorial'); } else if(!noSkills) startSkillTutorial(); else startGetReady(); }   // 序章无技能 → 跳过技能教学
+    if(tutStep>=TUTORIAL.length) tutFinish();
   }
   if(DUEL_PHASES.has(phase)) updateDuel(now);                          // 双人拔河
   if (phase==='getready'){
@@ -2972,7 +3032,7 @@ function update(now, dt){
             combo=0; onAutoMiss(now);
             pops.push({x:JUDGEX(),y:laneY(b.lane),txt:'MISS',col:'--red',t:now,hand:b.hand});
             { const hh=hands[b.hand], ss=hh&&hh.shortSwing;   // 这颗球漏掉的前后,这只手明显挥过一下但没打到位 → 说明是幅度不够(不是没认出来)
-              if(b.mode!=='def' && ss && arriveOn() && Math.abs(ss.t-b.tHit)<=380 && (hh.lastFire||-1e9)<ss.t0-60) pops.push({x:HITX()+90, y:laneY(b.lane), txt:T('punch.nocross'), col:'--dim', t:now, hand:b.hand, kind:'line'}); }
+              if(trainingMode && b.mode!=='def' && ss && arriveOn() && Math.abs(ss.t-b.tHit)<=380 && (hh.lastFire||-1e9)<ss.t0-60) pops.push({x:HITX()+90, y:laneY(b.lane), txt:T('punch.nocross'), col:'--dim', t:now, hand:b.hand, kind:'line'}); }
             pxEv('miss',{hand:b.hand,lane:b.lane,atk:b.mode==='atk'});
           }
         }
@@ -3434,7 +3494,7 @@ function pxSlots(now){
 function pxBattleView(now,tw){
   const inFight=phase==='game', over=phase==='gameover';
   const idle=!inFight && !over;
-  const v={ tw, now, seq:pxBattleSeq, bg:pxBgKey(), style:enemyStyle, approach:cfg.approach, beatMs:60000/(cfg.bpm||120), bpb:cfg.bpb||4, hot:inClimax(now),
+  const v={ tw, now, seq:pxBattleSeq, cuePath:cfg.cuePath, bg:pxBgKey(), style:enemyStyle, approach:cfg.approach, beatMs:60000/(cfg.bpm||120), bpb:cfg.bpb||4, hot:inClimax(now),
     perfectWin:cfg.perfectWindow, goodWin:cfg.goodWindow, impactProg:(HITX()-SPAWNX())/(JUDGEX()-SPAWNX()),
     notes: inFight?balls:null, hpFrac: levelMaxHP?enemyHP/levelMaxHP:1, idle, pulse:pxBeatPulse(now), marks:pxMarks(),
     hp: Math.max(0,playerHP/MAX_PLAYER_HP), slots: inFight||over?pxSlots(now):null, skill:null,
@@ -3447,12 +3507,15 @@ function pxBattleView(now,tw){
     foe: (!trainingMode && LEVELS[currentLevel] && LEVELS[currentLevel].foe) || null,   // 对面是谁:和过场里的角色一致
     zones: (cfg.judge==='position' || (inFight && altMode && (altMode==='def' || balls.some(b=>b.mode==='def' && !b.hit && !b.impacted)))) ? {L:hands.left.zone||null, R:hands.right.zone||null} : null,
     alt: (inFight && altMode) ? (ph=>({mode:altMode, idx:ph.idx, t:now-ph.start, left:ph.end-now, beats:altBeats}))(altPhaseAt(now)) : null };   // 位置判定:两颗光核跟着手所在的区挪过去
+  if(inFight && !skillState.active){ for(const slot of Object.keys(skillState.available)){ const d0=skillState.available[slot].def||skillDefForSlot(slot); if(d0){ v.skillCue=d0.triggerLane==='high'?'u':'d'; break; } } }      // 技能就绪:两只手的圈上同一个方向亮金色 = 双拳一起往那边
   if(phase==='getready'){ v.build=Math.min(1,(performance.now()-getReadyWall)/5200); v.hp=1; v.notes=null; }
   if(phase==='intro'){ v.hp=1; }
   if(skillState.active && inFight){ const a=skillState.active; v.skill={active:{seq:a.skill.sequence,index:a.index,color:PX.skillColor(a.skill.id)}}; }
   if(phase==='tutorial'||phase==='skilltutorial'||phase==='practice'||phase==='calib'){
     v.style='none'; v.idle=true; v.tutor=(phase==='tutorial'||phase==='skilltutorial'); v.hud=false; v.slots=null; v.frag=!v.tutor;
-    if(phase==='tutorial'){ const g=TUTORIAL[tutStep]; if(g) v.hint={hand:g.hand,dir:PX.laneDir(g.lane)}; }
+    if(phase==='skilltutorial' && skillTut.mode==='trigger'){ const slot=['A','B'][skillTut.slotIndex], d0=skillDefForSlot(slot)||SKILLS[SKILL_ORDER[skillTut.slotIndex]]; if(d0) v.skillCue=d0.triggerLane==='high'?'u':'d'; }
+    if(phase==='tutorial'){ const g=TUTORIAL[tutStep]; if(g){ v.hint={hand:g.hand,dir:PX.laneDir(g.lane)}; v.coach={hand:g.hand,dir:PX.laneDir(g.lane),block:!!g.block};
+      if(g.block){ v.guardDemo=true; v.zones={L:hands.left.zone||null, R:hands.right.zone||null}; } } }
     if(phase==='skilltutorial'){ const slot=['A','B'][skillTut.slotIndex], def=skillDefForSlot(slot)||SKILLS[SKILL_ORDER[skillTut.slotIndex]];
       if(def && skillTut.mode==='sequence'){ const m=def.sequence[Math.min(skillTut.seqIndex,def.sequence.length-1)]; v.hint={hand:m.hand,dir:PX.laneDir(m.lane)}; } }
     if(phase==='calib'||phase==='practice') v.receptors=phase==='practice';
@@ -3492,17 +3555,18 @@ function pxStageView(tw){
     cast, down:[...down], remote:[...remote] };
 }
 // 语义化的浮字位置:判定字贴着那只手,伤害贴在你脚下,敌伤贴着敌人,碎片的字在左上
+const BT=()=>cfg.bigText!==false;      // 大字档
 function pxPops(now){
   for(const p of pops){
     const age=now-p.t; if(age<0) continue; const a=1-age/800; if(a<=0) continue;
-    let x=p.x, y=p.y-40, sc=2;
+    let x=p.x, y=p.y-40, sc=BT()?4:2;
     if(escapeMode && (phase==='game'||phase==='gameover')){
       if(p.kind==='esc'){ x=PX.HERO_X*4+150; y=(PX.LANE_Y[playerLane]||112)*4-140; }
-    } else if(p.hand && (phase==='game'||phase==='practice'||phase==='tutorial')){ const r=PX.HAND_REST[p.hand==='left'?'L':'R']; x=r[0]*4; y=(r[1]-PX.SLOT_OFF)*4-84; if(p.kind==='line'){ y-=26; sc=1; } }
+    } else if(p.hand && (phase==='game'||phase==='practice'||phase==='tutorial')){ const r=PX.HAND_REST[p.hand==='left'?'L':'R']; x=r[0]*4; y=(r[1]-PX.SLOT_OFF)*4-(BT()?112:84); if(p.kind==='line'){ y-=BT()?54:26; sc=BT()?4:1; } }
     else if(p.kind==='dmg'){ x=640; y=600; }
     else if(p.kind==='heal'){ x=640; y=560; }
     else if(p.kind==='edmg'){ x=640; y=150; }
-    else if(p.kind==='frag'){ x=150; y=190; sc=1; }
+    else if(p.kind==='frag'){ if(BT()) continue; x=150; y=190; sc=1; }
     PX.text(p.txt, x, y-age*0.05, {sc, color:PX.uiCol(p.col), align:'center', alpha:Math.min(1,a*1.6)});
   }
 }
@@ -3550,7 +3614,7 @@ function pxLoad(now){
   if(hasProg) pxBtn('▶ '+T('load.continue', LEVELS[cont].no+' '+lvTitle(LEVELS[cont],cfg.lang)),x,y,bw,58,()=>readyThen(()=>startLevel(cont)),{align:'left',edge:UC.green});
   else pxBtn('▶ '+T('load.continueNone'),x,y,bw,58,null,{align:'left',disabled:true});
   y+=58+26;
-  PX.text(T('load.chapters'),x,y,{sc:2,color:UC.violet}); y+=36;
+  PX.text(T('load.chapters'),x,y,{sc:2,color:UC.violet}); y+=BT()?48:36;
   const cardH=60, gap=10;
   for(let ci=0;ci<CHAPTERS.length;ci++){
     const ch=CHAPTERS[ci], idxs=levelIndicesOfChapter(ch);
@@ -3570,7 +3634,7 @@ function pxLevelSelect(now){
     const lv=LEVELS[gi], un=isUnlocked(saveData,gi), cl=isCleared(saveData,gi), best=getBestScore(saveData,gi);
     const en_=cfg.lang==='en', A_=lv.alt, fm=(cfg.modes===false||!A_)?'':(A_.only==='def'?(en_?' · DEFENCE':' · 防守'):A_.only==='atk'?(en_?' · ASSAULT':' · 强攻'):(en_?' · ATK/DEF':' · 攻防'));
     const mode=lv.escape?(en_?' · RUN':' · 穿梭'):((lv.self?(en_?' · SELF':' · 自我'):(lv.boss?' · BOSS':''))+fm);
-    pxBtn(lv.no+'  '+lvTitle(lv,cfg.lang),x,y,bw,cardH,un?(()=>readyThen(()=>startLevel(gi))):null,{align:'left',sub:lvSub(lv,cfg.lang)+mode+(best>0?'   '+T('level.best',best.toLocaleString()):''),disabled:!un,
+    pxBtn(lv.no+'  '+lvTitle(lv,cfg.lang)+(BT()?mode:''),x,y,bw,cardH,un?(()=>readyThen(()=>startLevel(gi))):null,{align:'left',sub:lvSub(lv,cfg.lang)+mode+(best>0?'   '+T('level.best',best.toLocaleString()):''),disabled:!un,
       right:cl?T('chapter.cleared'):un?T('chapter.play'):T('chapter.locked'),rightSc:2,rightColor:cl?UC.gold:un?UC.green:UC.mute});
     y+=cardH+gap;
   }
@@ -3580,26 +3644,26 @@ function pxSettings(now){
   menuBtns=[];
   pxHeading(T('settings.title'),40);
   pxBack('menu');
-  const bw=760, x=640-bw/2; let y=122;
-  PX.text(T('settings.language'),x,y,{sc:2,color:UC.violet}); y+=32;
+  const bw=760, x=640-bw/2, bigS=BT(), LG=bigS?46:32; let y=122;
+  PX.text(T('settings.language'),x,y,{sc:2,color:UC.violet}); y+=LG;
   pxBtn('中文',x,y,180,50,()=>{ cfg.lang='zh'; persistSettings(); },{sel:cfg.lang==='zh'});
   pxBtn('English',x+196,y,180,50,()=>{ cfg.lang='en'; persistSettings(); },{sel:cfg.lang==='en'});
   { const sx=x+420, vol=(k,lab,xx)=>{ const v=cfg[k]==null?1:cfg[k], st=d=>()=>{ cfg[k]=Math.max(0,Math.min(1.5,Math.round((v+d)*10)/10)); applyVolume(); persistSettings(); syncUI(); };      // 第五轮:音乐 / 音效分开调
-      PX.text(lab+' '+Math.round(v*100)+'%',xx,y-32,{sc:2,color:UC.violet}); pxBtn('−',xx,y,72,50,st(-0.1),{}); pxBtn('+',xx+80,y,72,50,st(0.1),{}); };
+      PX.text(lab+' '+Math.round(v*100)+(bigS?'':'%'),xx,y-LG,{sc:2,color:UC.violet}); pxBtn('−',xx,y,72,50,st(-0.1),{}); pxBtn('+',xx+80,y,72,50,st(0.1),{}); };
     vol('musicVol',LL('音乐','Music'),sx); vol('sfxVol',LL('音效','SFX'),sx+188); }
   y+=50+26;
-  PX.text(LL('画面','Display'),x,y,{sc:2,color:UC.violet}); y+=32;
-  pxBtn(LL('像素画面 · 新','Pixel art · new'),x,y,240,50,()=>{ cfg.art='pixel'; persistSettings(); syncUI(); fit(); },{sel:cfg.art!=='classic'});
-  pxBtn(LL('经典画面 · 旧','Classic · old'),x+256,y,240,50,()=>{ cfg.art='classic'; persistSettings(); syncUI(); fit(); },{sel:cfg.art==='classic'});
+  PX.text(LL('画面','Display'),x,y,{sc:2,color:UC.violet}); y+=LG;
+  pxBtn(bigS?LL('像素画面','Pixel art'):LL('像素画面 · 新','Pixel art · new'),x,y,240,50,()=>{ cfg.art='pixel'; persistSettings(); syncUI(); fit(); },{sel:cfg.art!=='classic'});
+  pxBtn(bigS?LL('经典画面','Classic'):LL('经典画面 · 旧','Classic · old'),x+256,y,240,50,()=>{ cfg.art='classic'; persistSettings(); syncUI(); fit(); },{sel:cfg.art==='classic'});
   pxBtn(LL('扫描线 ','CRT ')+(cfg.crt?LL('开','on'):LL('关','off')),x+512,y,248,50,()=>{ cfg.crt=!cfg.crt; persistSettings(); syncUI(); },{sel:!!cfg.crt});
   y+=50+30;
-  PX.text(T('settings.controls'),x,y,{sc:2,color:UC.violet}); y+=34;
+  PX.text(T('settings.controls'),x,y,{sc:2,color:UC.violet}); y+=bigS?LG:34;
   { const pos=cfg.judge==='position', w1=262;                        // 第四轮:两种判定方式
     pxBtn(T('judge.motion'),x,y,w1,62,()=>{ cfg.judge='motion'; persistSettings(); syncUI(); },{sel:!pos,sub:T('judge.motionSub')});
     pxBtn(T('judge.position'),x+w1+12,y,w1,62,()=>{ cfg.judge='position'; persistSettings(); syncUI(); },{sel:pos,sub:T('judge.positionSub')});
     pxBtn('⚙ '+T('settings.fine'),x+2*(w1+12),y,bw-2*(w1+12),62,()=>{ document.getElementById('panel').classList.add('show'); },{sub:T('settings.fineSub')}); }
   y+=62+30;
-  PX.text(T('settings.data'),x,y,{sc:2,color:UC.violet}); y+=34;
+  PX.text(T('settings.data'),x,y,{sc:2,color:UC.violet}); y+=bigS?LG:34;
   const armed=resetArmedUntil>performance.now();
   pxBtn(armed?T('settings.resetConfirm'):T('settings.reset').replace('🗑 ',''),x,y,bw,62,()=>{
     if(!armed){ resetArmedUntil=performance.now()+4000; return; }
@@ -3617,7 +3681,7 @@ function pxGmenu(now,dim){
   for(let i=top;i<Math.min(n,top+GM_ROWS);i++){ const it=gmenu.items[i]; pxBtn(it.label,x,y,bw,bh,()=>gmenuClickPick(i),{sel:i===gmenu.idx,right:it.sub,rightSc:1}); y+=bh+gap; }
   if(long){ const h=GM_ROWS*(bh+gap)-gap, tk=h*GM_ROWS/n, ty=176+(h-tk)*top/(n-GM_ROWS);                 // 右侧滚动条
     ctx.fillStyle='rgba(255,255,255,.08)'; ctx.fillRect(x+bw+14,176,4,h); ctx.fillStyle=UC.violet; ctx.fillRect(x+bw+14,ty,4,tk); }
-  PX.text(T('gmenu.hint'),640,676,{sc:1,align:'center',color:UC.dim});
+  PX.text(T(BT()?'gmenu.hintBig':'gmenu.hint'),640,BT()?660:676,{sc:1,keep:true,align:'center',color:UC.dim});
   if(gmenu.confirm){
     const it=gmenu.items[gmenu.idx];
     ctx.fillStyle='rgba(4,3,12,.6)'; ctx.fillRect(0,0,PXW,PXH);
@@ -3630,16 +3694,17 @@ function pxGmenu(now,dim){
 function pxStateMenu(now){
   menuBtns=[];
   pxHeading(T('state.title'),30);
-  PX.text(T('state.nav'),640,96,{sc:1,align:'center',color:UC.dim});
-  const lx=110, lw=440, rx=640, rw=530, top=170, rowH=72, gap=12;
-  PX.text(T('state.tracks'),lx,top-34,{sc:2,color:UC.violet});
-  PX.text(T('state.modules'),rx,top-34,{sc:2,color:UC.violet});
+  const bigS=BT();
+  PX.text(T(bigS?'gmenu.hintBig':'state.nav'),640,bigS?86:96,{sc:1,keep:true,align:'center',color:UC.dim});
+  const lx=110, lw=440, rx=640, rw=530, top=bigS?182:170, rowH=72, gap=12;
+  PX.text(T('state.tracks'),lx,top-(bigS?46:34),{sc:2,color:UC.violet});
+  PX.text(T('state.modules'),rx,top-(bigS?46:34),{sc:2,color:UC.violet});
   for(let i=0;i<STATE_LEFT.length;i++){
     const it=STATE_LEFT[i], y=top+i*(rowH+gap), cursor=(stateCol===0&&stateRow===i), locked=(it.key!=='exit'&&selSlot===it.key);
     if(it.key==='exit'){ pxBtn('⏎ '+stateRowLabel(it),lx,y,lw,rowH,()=>{ stateCol=0; stateRow=i; stateConfirm(); },{sel:cursor,align:'left'}); continue; }
     const eqId=it.key==='auto'?equippedAuto:equippedSkills[it.key], def=eqId&&(SKILLS[eqId]||AUTO_SKILLS[eqId]);
     const label=def?((cfg.lang==='en'&&def.name_en)?def.name_en:def.name):T('state.empty');
-    pxBtn(label,lx,y,lw,rowH,()=>{ stateCol=0; stateRow=i; stateConfirm(); },{sel:cursor,align:'left',sub:speakerName(it.owner,cfg.lang)+' · '+stateRowLabel(it),edge:locked?UC.gold:undefined,color:def?(SKILLS[eqId]?PX.skillColor(eqId):UC.frag):UC.mute});
+    pxBtn((bigS?stateRowLabel(it)+' · ':'')+label,lx,y,lw,rowH,()=>{ stateCol=0; stateRow=i; stateConfirm(); },{sel:cursor,align:'left',sub:speakerName(it.owner,cfg.lang)+' · '+stateRowLabel(it),edge:locked?UC.gold:undefined,color:def?(SKILLS[eqId]?PX.skillColor(eqId):UC.frag):UC.mute});
   }
   if(selSlot){
     const ri=stateRightItems();
@@ -3647,8 +3712,10 @@ function pxStateMenu(now){
     else ri.forEach((d,i)=>{ const y=top+i*(rowH+gap); pxBtn((cfg.lang==='en'&&d.name_en)?d.name_en:d.name,rx,y,rw,rowH,()=>{ stateCol=1; stateRow=i; stateConfirm(); },
       {sel:stateCol===1&&stateRow===i,align:'left',sub:((cfg.lang==='en'&&d.desc_en)?d.desc_en:d.desc)||'',color:SKILLS[d.id]?PX.skillColor(d.id):UC.frag}); });
   } else PX.text(T('state.pickslot'),rx+rw/2,top+rowH/2,{sc:2,align:'center',color:UC.mute,vcenter:true});
-  if(stateMsg && performance.now()<stateMsgT) PX.text(stateMsg,640,660,{sc:2,align:'center',color:UC.gold});
-  pxGestDots(622,620);
+  if(bigS && selSlot && stateCol===1 && !(stateMsg && performance.now()<stateMsgT)){ const d=stateRightItems()[stateRow], ds=d?(((cfg.lang==='en'&&d.desc_en)?d.desc_en:d.desc)||''):'';      // 大字档:选中模块的说明单独放在下面
+    PX.wrap(ds,1080,3).slice(0,2).forEach((ln,i)=>PX.text(ln,640,560+i*46,{sc:3,align:'center',color:UC.dim})); }
+  if(stateMsg && performance.now()<stateMsgT) PX.text(stateMsg,640,bigS?584:660,{sc:2,align:'center',color:UC.gold});
+  pxGestDots(bigS?40:622,bigS?690:620);
 }
 function pxCutsceneUI(now,tw){
   menuBtns=[];
@@ -3657,29 +3724,31 @@ function pxCutsceneUI(now,tw){
   const txt=locLine(line,cfg.lang)||'', narr=who==='narr';
   const shown=Math.min([...txt].length, Math.floor((tw-pxLineT)*34)+1), done=shown>=[...txt].length;
   const vis=[...txt].slice(0,shown).join('');
-  const bx=40, by=508, bw=1200, bh=192;
+  const big=BT(), bx=40, bw=1200, bh=big?212:192, by=700-bh;
   const sys=narr && /^\s*[\[［【—]/.test(txt);
   const edge=narr?(sys?PX.PH.g[4]:PX.PH.v[3]):who==='frag'?PX.PH.g[4]:who==='hero'?PX.PH.y[5]:PX.PH.p[3];
   PX.panel(bx,by,bw,bh,{edge,fill:'rgba(6,5,16,0.90)'});
   if(narr){
-    const ls=PX.wrap(txt,bw-160,2), lh=36, y0=by+bh/2-ls.length*lh/2;
+    let sc=big?3:2, ls=PX.wrap(txt,bw-160,sc); if(sc===3 && ls.length>3){ sc=2; ls=PX.wrap(txt,bw-160,2); }
+    const lh=sc===3?48:36, y0=by+bh/2-ls.length*lh/2-(big?10:0);
     let left=shown;
-    ls.forEach((ln,i)=>{ const arr=[...ln], k=Math.max(0,Math.min(arr.length,left)); left-=arr.length; if(k>0) PX.text(arr.slice(0,k).join(''),640,y0+i*lh,{sc:2,align:'center',color:sys?PX.PH.g[5]:PX.PH.v[5]}); });
+    ls.forEach((ln,i)=>{ const arr=[...ln], k=Math.max(0,Math.min(arr.length,left)); left-=arr.length; if(k>0) PX.text(arr.slice(0,k).join(''),640,y0+i*lh,{sc,align:'center',color:sys?PX.PH.g[5]:PX.PH.v[5]}); });
   } else {
     PX.drawPortrait(who,bx+20,by+24,!done,tw,pxMarks(),4);
     const nm=speakerName(who,cfg.lang)||'';
-    if(nm){ const nw=PX.textW(nm,2)+36; PX.panel(bx+190,by-26,nw,46,{edge,fill:'rgba(6,5,16,0.96)'}); PX.text(nm,bx+208,by-3,{sc:2,vcenter:true,color:who==='frag'?PX.PH.g[5]:UC.txt}); }
-    const ls=PX.wrap(txt,bw-230,2); let left=shown;
-    ls.slice(0,4).forEach((ln,i)=>{ const arr=[...ln], k=Math.max(0,Math.min(arr.length,left)); left-=arr.length; if(k>0) PX.text(arr.slice(0,k).join(''),bx+190,by+34+i*36,{sc:2}); });
+    if(nm){ const ns=big?3:2, nw=PX.textW(nm,ns)+36, nh=big?58:46; PX.panel(bx+190,by-nh+20,nw,nh,{edge,fill:'rgba(6,5,16,0.96)'}); PX.text(nm,bx+208,by-nh/2+20,{sc:ns,vcenter:true,color:who==='frag'?PX.PH.g[5]:UC.txt}); }
+    let sc=big?3:2, ls=PX.wrap(txt,bw-230,sc); if(sc===3 && ls.length>3){ sc=2; ls=PX.wrap(txt,bw-230,2); }
+    const lh=sc===3?48:36; let left=shown;
+    ls.slice(0,sc===3?3:5).forEach((ln,i)=>{ const arr=[...ln], k=Math.max(0,Math.min(arr.length,left)); left-=arr.length; if(k>0) PX.text(arr.slice(0,k).join(''),bx+190,by+(big?44:34)+i*lh,{sc}); });
   }
   if(done && Math.floor(tw*2.5)%2) PX.text('▼',bx+bw-34,by+bh-34,{sc:2,color:edge});
-  PX.text((idx+1)+' / '+lines.length,bx+bw-70,by+bh-30,{sc:1,align:'right',color:UC.mute});
+  if(!big) PX.text((idx+1)+' / '+lines.length,bx+bw-70,by+bh-30,{sc:1,align:'right',color:UC.mute});
   const hint=cfg.lang==='en'
-    ? ('both fists DOWN = next · both UP = back'+(selfCheckTaught()?' · cross fists = self-check':'')+' · click / space · Esc = menu')
-    : ('双拳下击 = 下一句 · 双拳上击 = 上一句'+(selfCheckTaught()?' · 平拳交叉 = 自检':'')+' · 点击 / 空格 · Esc = 菜单');
-  PX.text(hint,narr?640:bx+190,by+bh-28,{sc:1,align:narr?'center':'left',color:PX.PH.y[3],alpha:0.7+0.3*Math.sin(now/350)});
+    ? ('both fists DOWN = next · both UP = back'+(selfCheckTaught()?' · cross fists = self-check':'')+(big?'':' · click / space · Esc = menu'))
+    : ('双拳下击 = 下一句 · 双拳上击 = 上一句'+(selfCheckTaught()?' · 平拳交叉 = 自检':'')+(big?'':' · 点击 / 空格 · Esc = 菜单'));
+  if(!big || (idx<2 && PX.wrap(txt,bw-(narr?160:230),3).length<=2)) PX.text(hint,narr?640:bx+190,by+bh-(big?48:28),{sc:big?3:1,align:narr?'center':'left',color:PX.PH.y[3],alpha:0.7+0.3*Math.sin(now/350)});
   pxGestDots(bx+bw-196, by+bh-22);
-  if(sceneSkippable()) pxBtn(T('scene.skip'),24,20,220,46,skipScene,{sc:2});
+  if(sceneSkippable()) pxBtn(BT()?LL('跳过 ▸','Skip ▸'):T('scene.skip'),24,20,BT()?160:220,BT()?52:46,skipScene,{sc:2});
 }
 // 手势反馈:左右手各一个小菱形,被认到就亮一下并标出方向——只亮一只 = 另一只手没被认到(离镜头远一点 / 动作再大一点)
 function pxGestDots(x,y){
@@ -3687,11 +3756,18 @@ function pxGestDots(x,y){
   for(const side of ['left','right']){
     const f=gestFb[side], on=!!(f && wt-f.t<800), gx=x+(side==='left'?0:36), col=side==='left'?UC.cyan:UC.mag;
     PX.uiDiamond(gx,y,9,on?col:PX.PH.n[5],!on);
-    if(on) PX.text(f.lane==='low'?'▼':f.lane==='high'?'▲':'◆',gx,y-30,{sc:1,align:'center',color:col,alpha:Math.min(1,(800-(wt-f.t))/300)});
+    if(on) PX.text(f.lane==='low'?'▼':f.lane==='high'?'▲':'◆',gx,y-(BT()?54:30),{sc:1,keep:true,align:'center',color:col,alpha:Math.min(1,(800-(wt-f.t))/300)});
   }
 }
 function pxGetSet(now){
   menuBtns=[];
+  if(BT()){ PX.panel(170,96,940,500,{edge:UC.green});            // 大字档:只留站位、姿势、确认手势三句
+    PX.text(T('getset.loading'),640,124,{sc:4,align:'center'});
+    PX.text(T('getset.stand1'),640,216,{sc:3,align:'center'});
+    PX.text(T('getset.stand2'),640,268,{sc:3,align:'center'});
+    PX.uiToken(640,380,'L','s',2,Math.floor(now/400)%2===0,'x');
+    PX.text(T('getset.confirm'),640,456,{sc:4,align:'center',color:UC.green,alpha:0.55+0.45*Math.sin(now/350)});
+    return; }
   PX.panel(250,140,780,420,{edge:UC.green});
   PX.text(T('getset.loading'),640,180,{sc:3,align:'center'});
   PX.text(T('getset.stand1'),640,262,{sc:2,align:'center'});
@@ -3710,41 +3786,47 @@ function pxGetReady(){
   else { const n=5-Math.floor((e-1000)/1000); big=n>=1?String(n):(bgmReady?T('getready.go'):T('getset.loading')); }
   const isNum=/^\d$/.test(big);
   PX.text(big,640,isNum?300:320,{sc:isNum?10:5,align:'center',color:UC.gold,vcenter:true});
-  if(small) PX.text(small,640,400,{sc:2,align:'center'});
+  if(small && !BT()) PX.text(small,640,400,{sc:2,align:'center'});
   const lv=LEVELS[currentLevel];
-  if(!trainingMode && lv){ PX.text(lv.no+'  '+lvTitle(lv,cfg.lang),640,90,{sc:3,align:'center'}); PX.text(lvSub(lv,cfg.lang),640,140,{sc:2,align:'center',color:UC.violet}); }
-  if(battleHint){ const ls=PX.wrap(battleHint,980,2); const h=ls.length*34+30; PX.panel(130,560-h/2,1020,h,{edge:UC.goldD}); ls.forEach((ln,i)=>PX.text(ln,640,560-h/2+16+i*34,{sc:2,align:'center',color:PX.PH.g[5]})); }
+  if(!trainingMode && lv){ PX.text(lv.no+'  '+lvTitle(lv,cfg.lang),640,BT()?66:90,{sc:BT()?4:3,align:'center'}); PX.text(lvSub(lv,cfg.lang),640,BT()?126:140,{sc:BT()?4:2,align:'center',color:UC.violet}); }
+  if(battleHint){ const sc=BT()?4:2, lh=sc*17, ls=PX.wrap(battleHint,sc===4?1120:980,sc); const h=ls.length*lh+30; PX.panel(sc===4?60:130,570-h/2,sc===4?1160:1020,h,{edge:UC.goldD}); ls.forEach((ln,i)=>PX.text(ln,640,570-h/2+16+i*lh,{sc,align:'center',color:PX.PH.g[5]})); }
 }
 function pxIntro(now){
   PX.panel(290,130,700,400,{edge:UC.violet});
-  PX.text(T('intro.guard'),640,170,{sc:2,align:'center'});
-  PX.text(T('intro.ask'),640,214,{sc:2,align:'center',color:UC.dim});
-  PX.uiToken(470,320,'L','u',2,true,'u'); PX.text(T('intro.yes'),520,320,{sc:2,vcenter:true,color:UC.green});
-  PX.uiToken(470,400,'L','d',2,false,'d'); PX.text(T('intro.skip'),520,400,{sc:2,vcenter:true});
+  const sc=BT()?3:2, tx=BT()?400:470;
+  PX.text(T('intro.guard'),640,BT()?156:170,{sc,align:'center'});
+  PX.text(T('intro.ask'),640,BT()?208:214,{sc,align:'center',color:UC.dim});
+  PX.uiToken(tx,320,'L','u',2,true,'u'); PX.text(T('intro.yes'),tx+50,320,{sc,vcenter:true,color:UC.green});
+  PX.uiToken(tx,400,'L','d',2,false,'d'); PX.text(T('intro.skip'),tx+50,400,{sc,vcenter:true});
   pxMenuDots(now,476);
 }
 function pxTutorial(now){
   const g=TUTORIAL[tutStep]; if(!g) return;
-  const col=g.hand==='left'?UC.cyan:UC.mag;
-  PX.text(T('tut.title'),640,24,{sc:3,align:'center'});
-  PX.text(T('tut.progress',tutStep+1,TUTORIAL.length),640,74,{sc:1,align:'center',color:UC.dim});
-  PX.text(tutName(g),640,330,{sc:4,align:'center',color:col});
-  PX.text(tutCue(g),640,398,{sc:2,align:'center'});
-  for(let i=0;i<TUT_NEED;i++) PX.uiDiamond(640-18+i*36,456,10,i<tutReps?col:PX.PH.n[5]);
-  if(tutFlash){ const a=Math.max(0,1-(now-tutFlash.t)/1100); PX.text(tutFlash.txt,640,490,{sc:2,align:'center',color:tutFlash.ok?UC.green:UC.red,alpha:a}); }
-  PX.text(T('tut.hint'),640,700,{sc:1,align:'center',color:UC.dim});
+  const col=g.hand==='left'?UC.cyan:UC.mag, big=BT();
+  if(big){                                              // 大字档:只有三样字——第几步、招式名、一行说明,两种字号
+    PX.text((tutStep+1)+' / '+TUTORIAL.length,28,20,{sc:4,color:UC.dim});
+    PX.text(tutName(g),640,12,{sc:7,align:'center',color:col});
+    if(tutFlash && now-tutFlash.t<1100) PX.text(tutFlash.txt,640,512,{sc:4,align:'center',color:tutFlash.ok?UC.green:UC.red,alpha:Math.max(0,1-(now-tutFlash.t)/1100)});
+    else PX.text(tutCue(g),640,512,{sc:4,align:'center'});
+    for(let i=0;i<TUT_NEED;i++) PX.uiDiamond(640-26+i*52,596,14,i<tutReps?col:PX.PH.n[5]);
+    return; }
+  PX.text(T(g.block?'tut.titleBlock':'tut.title')+'  '+(tutStep+1)+' / '+TUTORIAL.length,24,20,{sc:2,color:UC.dim});
+  PX.text(tutName(g),640,44,{sc:4,align:'center',color:col});
+  PX.text(tutCue(g),640,512,{sc:2,align:'center'});
+  for(let i=0;i<TUT_NEED;i++) PX.uiDiamond(640-22+i*44,572,12,i<tutReps?col:PX.PH.n[5]);
+  if(tutFlash){ const a=Math.max(0,1-(now-tutFlash.t)/1100); PX.text(tutFlash.txt,640,600,{sc:2,align:'center',color:tutFlash.ok?UC.green:UC.red,alpha:a}); }
+  PX.text(T(g.block?'tut.hintBlock':'tut.hint'),640,700,{sc:1,align:'center',color:UC.dim});
 }
 function pxSkillTutorial(now){
   const slot=['A','B'][skillTut.slotIndex], def=skillDefForSlot(slot)||SKILLS[SKILL_ORDER[skillTut.slotIndex]]; if(!def) return;
-  const seq=def.sequence, c=PX.skillColor(def.id);
-  PX.text(T('skilltut.title'),640,24,{sc:3,align:'center'});
-  PX.text(T('skilltut.slot',slot),640,74,{sc:1,align:'center',color:UC.dim});
-  PX.text((cfg.lang==='en'&&def.name_en)?def.name_en:def.name,640,300,{sc:4,align:'center',color:c});
-  if(skillTut.mode==='trigger'){ PX.text(T('skilltut.open',triggerLabel(def)),640,370,{sc:2,align:'center'}); PX.uiToken(640,440,'L',def.triggerLane==='high'?'u':'d',2,Math.floor(now/300)%2===0,def.triggerLane==='high'?'u':'d'); }
-  else { const m=seq[Math.min(skillTut.seqIndex,seq.length-1)]; PX.text(T('skilltut.seq',moveLabel(m)),640,370,{sc:2,align:'center'});
+  const seq=def.sequence, c=PX.skillColor(def.id), big=BT(), simple=cfg.skillMode!=='combo', nm=(cfg.lang==='en'&&def.name_en)?def.name_en:def.name;
+  PX.text(big?((skillTut.slotIndex+1)+' / 2'):(T('skilltut.title')+'  '+(skillTut.slotIndex+1)+' / 2'),big?28:24,20,{sc:big?4:2,color:UC.dim});
+  PX.text(nm,640,big?210:300,{sc:big?7:4,align:'center',color:c});
+  if(skillTut.mode==='trigger'){ PX.text(simple?T('skilltut.fire',triggerLabel(def),nm):T('skilltut.open',triggerLabel(def)),640,big?330:370,{sc:big?4:2,align:'center'}); PX.uiToken(640,440,'L',def.triggerLane==='high'?'u':'d',2,Math.floor(now/300)%2===0,def.triggerLane==='high'?'u':'d'); }
+  else { const m=seq[Math.min(skillTut.seqIndex,seq.length-1)]; PX.text(T('skilltut.seq',moveLabel(m)),640,big?330:370,{sc:big?4:2,align:'center'});
     seq.forEach((mv,i)=>{ PX.uiToken(640+(i-(seq.length-1)/2)*70,440,mv.hand==='left'?'L':'R',PX.laneDir(mv.lane),2,i===skillTut.seqIndex,null); if(i<skillTut.seqIndex) PX.uiDiamond(640+(i-(seq.length-1)/2)*70,476,6,UC.gold); }); }
-  if(skillTut.flash){ const a=Math.max(0,1-(now-skillTut.flash.t)/900); PX.text(skillTut.flash.txt,640,500,{sc:2,align:'center',color:skillTut.flash.ok?UC.green:UC.red,alpha:a}); }
-  PX.text(T('skilltut.foot'),640,700,{sc:1,align:'center',color:UC.dim});
+  if(skillTut.flash){ const a=Math.max(0,1-(now-skillTut.flash.t)/900); PX.text(skillTut.flash.txt,640,500,{sc:big?4:2,align:'center',color:skillTut.flash.ok?UC.green:UC.red,alpha:a}); }
+  if(!big) PX.text(T(simple?'skilltut.footS':'skilltut.foot'),640,700,{sc:1,align:'center',color:UC.dim});
 }
 function pxTester(now){
   PX.text(T('tester.title'),40,24,{sc:2});
@@ -3776,27 +3858,28 @@ function pxHud(now,tw){
   // 敌人名 + 血条(顶部居中)
   const name = trainingMode ? (cfg.lang==='en'?'TRAINING':'训练') : (lv?lvTitle(lv,cfg.lang):'');
   const boss=enemyStyle==='boss';
-  PX.text(name,640,18,{sc:3,align:'center',color:boss?PX.PH.m[4]:UC.txt});
+  const big=BT(); let ly=146; const L2=(txt,color,alpha)=>{ PX.text(txt,640,ly,{sc:4,align:'center',color,alpha}); ly+=54; };      // 大字档:血条下第二行起的状态,一行一条往下排
+  PX.text(name,640,big?10:18,{sc:big?4:3,align:'center',color:boss?PX.PH.m[4]:UC.txt});
   if(holdOnly && (abortArmed||aborting)){
     const tot=(lv&&lv.abortAfterMs)||90000, remain=Math.max(0,abortDeadline-now);
     PX.bar(460,72,360,10,remain/tot,UC.gold,{hi:PX.PH.g[6]});
-    PX.text(holdTxt('label','守住东闸','HOLD THE GATE')+' '+Math.ceil(remain/1000)+'s',640,92,{sc:2,align:'center',color:UC.gold});
+    PX.text(holdTxt('label','守住东闸','HOLD THE GATE')+' '+Math.ceil(remain/1000)+'s',640,big?90:92,{sc:big?4:2,align:'center',color:UC.gold});
   } else if(limitAt && phase==='game'){                          // 强攻战:敌人血条 + 一条时限
     PX.bar(460,72,360,10,enemyHP/Math.max(1,levelMaxHP),boss?PX.PH.m[3]:UC.gold,{hi:boss?PX.PH.m[5]:PX.PH.g[6],seg:12});
     const remain=Math.max(0,limitAt-now), hot=remain<10000 && Math.floor(performance.now()/250)%2===0;
     PX.bar(460,86,360,5,remain/Math.max(1,limitTot),UC.redL,{hi:PX.PH.m[5]});
-    if(!(battleHint && performance.now()<hintUntil)) PX.text(limitTxt()+' '+Math.ceil(remain/1000)+'s',640,100,{sc:2,align:'center',color:hot?UC.txt:UC.redL});
+    if(!(battleHint && performance.now()<hintUntil)) PX.text(limitTxt()+' '+Math.ceil(remain/1000)+'s',640,big?90:100,{sc:big?4:2,align:'center',color:hot?UC.txt:UC.redL});
   } else {
     PX.bar(460,72,360,10,enemyHP/Math.max(1,levelMaxHP),boss?PX.PH.m[3]:UC.gold,{hi:boss?PX.PH.m[5]:PX.PH.g[6],seg:12});
   }
-  if(phase==='game' && now<6200 && now>-200 && !usingSong && midiSong && midiSong.name && !holdOnly){          // 开场报曲名
+  if(!big && phase==='game' && now<6200 && now>-200 && !usingSong && midiSong && midiSong.name && !holdOnly){          // 开场报曲名
     const a=Math.min(1,(now+200)/500,(6200-now)/900); PX.text('♪ '+Music.trackTitle(midiSong.name,cfg.lang),640,92,{sc:2,align:'center',color:UC.violet,alpha:a}); }
-  if(lv && lv.phases && !(altOn && altOnly==='def')) PX.text((en?'WAVE ':'第 ')+battleWave+(en?'':' 波'),836,70,{sc:1,color:PX.PH.p[4]});   // 防守战没有波次(挡住不掉对面的血)
-  if(voteState && voteState.on){ const act=voteState.names.filter(nm=>now>=voteJoinAt(nm)&&!voteState.muted.has(nm)).length; PX.text((en?'voices ':'场上声部 ')+act+'/'+voteState.names.length,1190,20,{sc:2,align:'right',color:PX.PH.m[4]}); }
+  if(lv && lv.phases && !(altOn && altOnly==='def')) PX.text((en?'WAVE ':'第 ')+battleWave+(en?'':' 波'),836,big?44:70,{sc:big?4:1,color:PX.PH.p[4]});   // 防守战没有波次(挡住不掉对面的血)
+  if(voteState && voteState.on){ const act=voteState.names.filter(nm=>now>=voteJoinAt(nm)&&!voteState.muted.has(nm)).length; PX.text((en?'voices ':(big?'声部 ':'场上声部 '))+act+'/'+voteState.names.length,1190,big?10:20,{sc:big?4:2,align:'right',color:PX.PH.m[4]}); }
   // 分数(左上,碎片旁边)
-  PX.text(String(score).padStart(6,'0'),150,22,{sc:2,color:UC.txt});
+  if(!big) PX.text(String(score).padStart(6,'0'),150,22,{sc:2,color:UC.txt});      // 大字档:分数只在结算里看
   const ad=autoDef();
-  if(ad){ const st=autoState, on=ad.id==='overclock'?st.ocOn:(ad.id==='buffer'?st.charges>0:now<st.activeUntil), cd=Math.max(0,(st.cdUntil-now)/1000);
+  if(ad && !big){ const st=autoState, on=ad.id==='overclock'?st.ocOn:(ad.id==='buffer'?st.charges>0:now<st.activeUntil), cd=Math.max(0,(st.cdUntil-now)/1000);
     let tail='';
     if(ad.id==='buffer') tail=' '+'◆'.repeat(st.charges)+'◇'.repeat(Math.max(0,ad.maxCharges-st.charges))+' '+st.perfCount+'/'+ad.perfEvery;
     else if(ad.id==='strike') tail=' '+(combo%ad.comboEvery)+'/'+ad.comboEvery;
@@ -3808,18 +3891,19 @@ function pxHud(now,tw){
     PX.text('◈ '+autoName(ad)+tail,150,58,{sc:1,color:on?UC.frag:PX.PH.c[2]}); }
   // 技能槽名字(底部胶囊两侧)
   const sl=pxSlots(now);
-  if(sl){ sl.forEach((s,k)=>{ if(s.empty) return; const x=k===0?586:702; PX.text(s.name,x,616,{sc:1,align:k===0?'right':'left',color:s.ready||s.active?s.color:UC.mute}); }); }
+  if(sl && !big){ sl.forEach((s,k)=>{ if(s.empty) return; const x=k===0?586:702; PX.text(s.name,x,616,{sc:1,align:k===0?'right':'left',color:s.ready||s.active?s.color:UC.mute}); }); }
   // 技能:就绪提示 / 技能窗
   if(skillState.active){
     const a=skillState.active, def=a.skill, seq=def.sequence, c=PX.skillColor(def.id), remain=Math.max(0,(a.endT-now)/Math.max(1,a.endT-a.startT));
     PX.text((en&&def.name_en)?def.name_en:def.name,640,118,{sc:4,align:'center',color:c});
     seq.forEach((m,i)=>{ const x=640+(i-(seq.length-1)/2)*72; PX.uiToken(x,206,m.hand==='left'?'L':'R',PX.laneDir(m.lane),2,i===a.index,null); if(i<a.index) PX.uiDiamond(x,246,6,UC.gold); });
     PX.bar(520,262,240,6,remain,c);
-    PX.text(en?'swing the lit arrow — that hand, that way':'按亮起的箭头出拳：哪只手、往哪挥',640,282,{sc:1,align:'center',color:UC.dim});
+    PX.text(en?'swing the lit arrow — that hand, that way':'按亮起的箭头出拳：哪只手、往哪挥',640,282,{sc:BT()?2:1,align:'center',color:UC.dim});
   } else if(phase==='game'){
     for(const slot of Object.keys(skillState.available)){ const av=skillState.available[slot], d0=av.def||skillDefForSlot(slot); if(!d0) continue;
-      const label=en?(triggerLabel(d0)+' → '+d0.name_en):(triggerLabel(d0)+' · 开启「'+d0.name+'」');
-      PX.text((d0.triggerLane==='high'?'⇈ ':'⇊ ')+label+' · '+Math.ceil(Math.max(0,(av.expires-now)/1000))+'s',640,470,{sc:2,align:'center',color:PX.skillColor(d0.id),alpha:0.72+0.28*Math.sin(now/140)});
+      const simple=cfg.skillMode!=='combo', arrow=d0.triggerLane==='high'?'⇈ ':'⇊ ', pulse=0.72+0.28*Math.sin(now/140);
+      if(simple) PX.text(arrow+triggerLabel(d0)+' = '+((en&&d0.name_en)?d0.name_en:d0.name),640,big?ly:150,{sc:big?4:3,align:'center',color:PX.skillColor(d0.id),alpha:pulse}); if(big && simple) ly+=54;      // 一步发动:一行大字 + 两只手圈上的金色箭头
+      else PX.text(arrow+(en?(triggerLabel(d0)+' → '+d0.name_en):(triggerLabel(d0)+' · 开启「'+d0.name+'」'))+' · '+Math.ceil(Math.max(0,(av.expires-now)/1000))+'s',640,470,{sc:2,align:'center',color:PX.skillColor(d0.id),alpha:pulse});
       break; }
   }
   if(phase==='game' && specials.length){
@@ -3829,29 +3913,36 @@ function pxHud(now,tw){
       if(!onNow || !specialTextual(sp)) continue;          // 第二次起不再出字
       if(sp.type==='beam' && now>=sp.t0 && now<sp.tHit+120){ const L=sp.safe==='left', x=L?210:1070, k=0.5+0.5*Math.sin(now/70);
         PX.text(L?(en?'◀ LEAN':'◀ 闪身'):(en?'LEAN ▶':'闪身 ▶'),x,330,{sc:4,align:'center',color:k>0.5?PX.PH.g[6]:UC.gold});
-        PX.text(L?(en?'whole body to the left':'整个身体往左偏'):(en?'whole body to the right':'整个身体往右偏'),x,396,{sc:2,align:'center'}); }
+        if(!big) PX.text(L?(en?'whole body to the left':'整个身体往左偏'):(en?'whole body to the right':'整个身体往右偏'),x,396,{sc:BT()?3:2,align:'center'}); }
       if(sp.type==='scan' && now>=sp.t0-beat && now<sp.t1){ const live=now>=sp.t0;
-        PX.text(live?(en?'SCANNING · FREEZE':'扫描中 · 保持静止'):(en?'SCAN INCOMING · DON’T MOVE':'扫描将至 · 别动'),640,150,{sc:3,align:'center',color:live?PX.PH.g[6]:UC.gold});
+        PX.text(live?(en?'SCANNING · FREEZE':'扫描中 · 保持静止'):(en?'SCAN INCOMING · DON’T MOVE':'扫描将至 · 别动'),640,big?ly:150,{sc:big?4:3,align:'center',color:live?PX.PH.g[6]:UC.gold});
         if(live) PX.bar(500,200,280,6,(now-sp.t0)/(sp.t1-sp.t0),UC.gold); }
     }
   }
-  if(phase==='game' && silenceLane && now<silenceUntil) PX.text((en?'DENOISE · lane ':'降噪 · ')+(silenceLane==='high'?'↑':silenceLane==='low'?'↓':'→←')+(en?' muted ':' 轨静默 ')+Math.ceil((silenceUntil-now)/1000)+'s',640,118,{sc:2,align:'center',color:PX.skillColor('denoise')});
-  if(phase==='game' && now<hpLockUntil) PX.text((en?'SUSTAIN ':'延音 · 血线锁定 ')+Math.ceil((hpLockUntil-now)/1000)+'s',640,520,{sc:2,align:'center',color:PX.skillColor('ember')});
+  if(big && phase==='game' && silenceLane && now<silenceUntil) L2((en?'DENOISE ':'降噪 ')+(silenceLane==='high'?'↑':silenceLane==='low'?'↓':'→←')+' '+Math.ceil((silenceUntil-now)/1000)+'s',PX.skillColor('denoise'));
+  else if(phase==='game' && silenceLane && now<silenceUntil) PX.text((en?'DENOISE · lane ':'降噪 · ')+(silenceLane==='high'?'↑':silenceLane==='low'?'↓':'→←')+(en?' muted ':' 轨静默 ')+Math.ceil((silenceUntil-now)/1000)+'s',640,118,{sc:2,align:'center',color:PX.skillColor('denoise')});
+  if(big && phase==='game' && now<hpLockUntil) L2((en?'HP LOCKED ':'血线锁定 ')+Math.ceil((hpLockUntil-now)/1000)+'s',PX.skillColor('ember'));
+  else if(phase==='game' && now<hpLockUntil) PX.text((en?'SUSTAIN ':'延音 · 血线锁定 ')+Math.ceil((hpLockUntil-now)/1000)+'s',640,520,{sc:2,align:'center',color:PX.skillColor('ember')});
   if(phase==='game' && autoState && autoState.balOn){ const bd=AUTO_SKILLS.balance, net=Math.round((autoState.balHP0-enemyHP)*bd.dealW - autoState.balTaken*bd.takeW);
+    if(big) L2((en?'BALANCE ':'结余 ')+(net>0?'+':'')+net+' · '+Math.max(0,(autoState.balUntil-now)/1000).toFixed(0)+'s',net>0?UC.green:UC.red); else {
     PX.text((en?'BALANCE · settling in ':'结余 · 欠费运行 · 结算 ')+Math.max(0,(autoState.balUntil-now)/1000).toFixed(1)+'s',640,150,{sc:2,align:'center',color:UC.frag});
-    PX.text((net>0?'+':'')+net,640,190,{sc:3,align:'center',color:net>0?UC.green:UC.red}); }
+    PX.text((net>0?'+':'')+net,640,190,{sc:3,align:'center',color:net>0?UC.green:UC.red}); } }
   // 连击(两手之间)
-  if(combo>=3 && phase==='game'){ PX.text(String(combo),640,510,{sc:3,align:'center'}); PX.text('COMBO',640,552,{sc:1,align:'center',color:UC.violet}); }
-  // 攻防交替:现在是哪一段(血条下面一行小字 + 还剩几拍),换段时中间一行大字
-  if(phase==='game' && altMode){ const def=altMode==='def', ph=altPhaseAt(now), left=Math.max(0,Math.ceil((ph.end-now)/(60000/(cfg.bpm||BATTLE_BPM))-0.05));
-    if(!(battleHint && performance.now()<hintUntil) && !(ph.only && (limitAt || holdOnly))) PX.text((def?(en?'DEFEND':'防守'):(en?'ATTACK':'进攻'))+(ph.only?'':'  '+left),640,100,{sc:2,align:'center',color:def?UC.redL:UC.gold});
-    if(altBannerUntil>now){ const a=Math.min(1,(altBannerUntil-now)/400);
-      PX.text(ph.only?(def?(en?'DEFENCE · HOLD YOUR GUARD ON THE LIT PART':'防守战 · 把手摆到亮起的位置'):(en?'ASSAULT · PUNCH EVERY BREACH':'强攻战 · 朝亮起的方向出拳')):def?(en?'ENEMY ATTACKS · HOLD YOUR GUARD':'敌方进攻 · 把手摆到亮起的位置'):(en?'BREACH OPEN · PUNCH!':'漏洞暴露 · 出拳！'),640,250,{sc:3,align:'center',color:def?UC.redL:UC.gold,alpha:0.25+0.75*a}); } }
+  if(big){ if(combo>=5 && phase==='game') PX.text(String(combo),640,500,{sc:4,align:'center'}); }      // 大字档:只留数字,不带「COMBO」小字
+  else if(combo>=3 && phase==='game'){ PX.text(String(combo),640,510,{sc:3,align:'center'}); PX.text('COMBO',640,552,{sc:1,align:'center',color:UC.violet}); }
+  // 攻防交替:现在是哪一段(血条下面一行:「格挡 / 出拳」+ 还剩几拍;换段前一小节改成「→ 下一段」并按拍闪),换段时中间两个大字
+  if(phase==='game' && altMode){ const def=altMode==='def', ph=altPhaseAt(now), bt=60000/(cfg.bpm||BATTLE_BPM), left=Math.max(0,Math.ceil((ph.end-now)/bt-0.05));
+    const W_BLOCK=en?'BLOCK':'格挡', W_PUNCH=en?'PUNCH':'出拳', soon=!ph.only && left<=4, blink=Math.floor((ph.end-now)/(bt/2))%2===0;
+    if(!(battleHint && performance.now()<hintUntil) && !(ph.only && (limitAt || holdOnly)))
+      PX.text(soon ? ('→ '+(def?W_PUNCH:W_BLOCK)+'  '+left) : ((def?W_BLOCK:W_PUNCH)+(ph.only?'':'  '+left)),640,big?90:100,{sc:big?4:2,align:'center',color:soon?(blink?UC.txt:(def?UC.gold:UC.redL)):(def?UC.redL:UC.gold)});
+    if(altBannerUntil>now){ const a=Math.min(1,(altBannerUntil-now)/400), al=0.25+0.75*a, col=def?UC.redL:UC.gold;      // 战斗里只有两个大字;怎么挡、怎么打在教学里讲
+      ctx.save(); ctx.globalAlpha=0.6*a; ctx.fillStyle='#060510'; ctx.fillRect(0,big?204:200,1280,big?112:84); ctx.restore();
+      PX.text(def?W_BLOCK:W_PUNCH,640,big?214:208,{sc:big?7:5,align:'center',color:col,alpha:al}); } }
   // 换波 / 爆破 / 守闸完成
-  if(phase==='game' && waveBreakUntil>now){ const a=Math.min(1,(waveBreakUntil-now)/500); PX.text(waveBannerTxt,640,250,{sc:3,align:'center',color:UC.redL,alpha:0.25+0.75*a}); }
+  if(phase==='game' && waveBreakUntil>now){ const a=Math.min(1,(waveBreakUntil-now)/500); PX.text(waveBannerTxt,640,250,{sc:big?4:3,align:'center',color:UC.redL,alpha:0.25+0.75*a}); }
   if(phase==='game' && aborting){ const k=0.5+0.5*Math.sin(performance.now()/90);
-    if(holdOnly){ PX.text(holdTxt('done','90 秒 · 保持开启 · 完成','90s · HELD OPEN · COMPLETE'),640,260,{sc:4,align:'center',color:UC.gold}); PX.text(holdTxt('sub','[ 责任模块：任务已完成 ]','[ your module: task complete ]'),640,330,{sc:2,align:'center'}); }
-    else { PX.text(en?'▲ DETONATION · STRUCTURE COLLAPSING':'▲ 物理爆破 · 结构坍塌',640,250,{sc:4,align:'center',color:k>0.5?UC.redL:UC.red}); PX.text(en?'EVACUATE — !':'撤离——!',640,320,{sc:3,align:'center',color:UC.gold}); } }
+    if(holdOnly){ PX.text(holdTxt('done','90 秒 · 保持开启 · 完成','90s · HELD OPEN · COMPLETE'),640,260,{sc:4,align:'center',color:UC.gold}); PX.text(holdTxt('sub','[ 责任模块：任务已完成 ]','[ your module: task complete ]'),640,330,{sc:big?4:2,align:'center'}); }
+    else { PX.text(en?'▲ DETONATION · STRUCTURE COLLAPSING':'▲ 物理爆破 · 结构坍塌',640,250,{sc:4,align:'center',color:k>0.5?UC.redL:UC.red}); PX.text(en?'EVACUATE — !':'撤离——!',640,320,{sc:big?4:3,align:'center',color:UC.gold}); } }
   pxFooter(now);
 }
 function pxFooter(now){
@@ -3872,7 +3963,12 @@ function pxRunHud(now,tw){
     const lv=LEVELS[currentLevel];
     PX.text(mem?(en?'Through the Memory':'穿过记忆'):(lv?lvTitle(lv,cfg.lang):(en?'Collapse Run':'坍塌穿梭')),640,250,{sc:5,align:'center',color:mem?PX.PH.v[1]:UC.txt,outline:mem?PX.PH.g[6]:UC.ink,alpha:a});
     if(lv){ const ch=chapterOfLevel(currentLevel); PX.text((ch?chTitle(ch,cfg.lang):'')+' · '+(mem?lvTitle(lv,cfg.lang):lvSub(lv,cfg.lang)),640,330,{sc:2,align:'center',color:mem?PX.PH.v[2]:UC.violet,outline:mem?PX.PH.g[6]:UC.ink,alpha:a}); } }
-  if(phase==='game' && t>=3 && t<(escTheme==='intranet'?10:8)){ const ol=mem?PX.PH.v[1]:UC.ink;   // 第一次穿梭(内网)多留两秒
+  if(BT() && phase==='game' && t>=3 && t<(escTheme==='intranet'?10:8)){ const ol=mem?PX.PH.v[1]:UC.ink;      // 大字档:两行短句
+    PX.text(en?'⇈ both fists UP = up    ⇊ both fists DOWN = down':'⇈ 双拳上击 = 上移　⇊ 双拳下击 = 下移',640,580,{sc:3,align:'center',outline:ol});
+    PX.text(mem?(en?'walk into a note = hold it · cross fists = push the door':'走进音符 = 拾起 · 平拳交叉 = 推开门')
+      :escTheme==='intranet'?(en?'red = danger · teal frame = gap · cross fists = smash the red door':'红色 = 危险 · 青框 = 缺口 · 平拳交叉 = 砸开红门')
+      :(en?'red = danger · teal frame = gap · cross fists = smash a wall':'红色 = 危险 · 青框 = 缺口 · 平拳交叉 = 击碎整墙'),640,632,{sc:3,align:'center',color:mem?UC.txt:UC.violet,outline:ol}); }
+  else if(phase==='game' && t>=3 && t<(escTheme==='intranet'?10:8)){ const ol=mem?PX.PH.v[1]:UC.ink;   // 第一次穿梭(内网)多留两秒
     PX.text(en?'⇈ both fists UP = lane up    ⇊ both fists DOWN = lane down':'⇈ 双拳上击 = 上移一轨　　⇊ 双拳下击 = 下移一轨',640,600,{sc:2,align:'center',outline:ol});
     PX.text(mem?(en?'walk into the notes to hold them · cross-fists = push a closed door open':'走进音符那一轨就能拾起 · 关上的门 = 平拳交叉推开')
       :escTheme==='intranet'?(en?'red = danger · cross-fists smashes the red door · teal frame = the safe gap':'红色 = 危险 · 红色封锁门 = 平拳交叉砸开 · 青色框 = 安全的缺口')
@@ -3886,6 +3982,17 @@ function pxEnd(now){
                 : (win?T('over.victory'):T('over.defeat'));
   const col=win?(mem?PX.PH.t[3]:UC.gold):UC.redL;
   ctx.fillStyle='rgba(4,3,12,.55)'; ctx.fillRect(0,0,PXW,PXH);
+  if(BT()){ const en=cfg.lang==='en', cont=win&&!trainingMode;      // 大字档:标题 84 像素,其余一律 36 像素
+    PX.panel(240,90,800,cont?452:540,{edge:col});
+    PX.text(title,640,112,{sc:PX.textW(title,7)>740?4:7,align:'center',color:col});
+    const rows = esc ? [[en?'Integrity':'完整度',Math.max(0,Math.round(playerHP))+'%']].concat(mem?[[en?'Notes held':'拾起的音',escMotes+' / '+escMoteTotal]]:[]).concat([[en?'Score':'分数',score]])
+      : [[en?'Accuracy':'命中率',g.pct+'%  '+g.rank],[en?'Max combo':'最大连击',maxCombo],[en?'Perfect / Good / Miss':'完美 / 好 / 失误',stats.perfect+' / '+stats.good+' / '+stats.miss],[en?'Score':'分数',score+(endNewBest?'  ★':'')]];
+    rows.forEach((r,i)=>{ const y=236+i*54; PX.text(r[0],300,y,{sc:3,color:UC.violet}); PX.text(String(r[1]),980,y,{sc:3,align:'right',color:(!esc&&i===0)?PX.uiCol(g.col):UC.txt}); });
+    if(cont){ PX.text(en?'continuing…':'继续中…',640,474,{sc:3,align:'center',color:UC.dim,alpha:0.6+0.4*Math.sin(now/300)}); return; }
+    PX.text(T('over.replay'),640,468,{sc:3,align:'center',color:UC.green});
+    PX.text(trainingMode?T('over.totrain'):T('over.select'),640,520,{sc:3,align:'center'});
+    for(const side of ['left','right']){ const m=hands[side].menu, on=m && now-m.t<800; PX.uiDiamond(640+(side==='left'?-30:30),592,10,on?(side==='left'?UC.cyan:UC.mag):PX.PH.n[5]); }
+    return; }
   PX.panel(340,150,600,(win&&!trainingMode)?330:400,{edge:col});
   PX.text(title,640,184,{sc:4,align:'center',color:col});
   if(esc){
@@ -3948,40 +4055,40 @@ function pxDuelGestDots(i,x,y){                                  // 这位玩家
   const P=DUEL.p[i], wt=performance.now();
   for(const side of ['left','right']){ const f=P.gest[side], on=!!(f && wt-f.t<800), gx=x+(side==='left'?0:36), col=side==='left'?UC.cyan:UC.mag;
     PX.uiDiamond(gx,y,9,on?col:PX.PH.n[5],!on);
-    if(on) PX.text(f.lane==='low'?'▼':f.lane==='high'?'▲':'◆',gx,y-30,{sc:1,align:'center',color:col,alpha:Math.min(1,(800-(wt-f.t))/300)}); }
+    if(on) PX.text(f.lane==='low'?'▼':f.lane==='high'?'▲':'◆',gx,y-(BT()?54:30),{sc:1,keep:true,align:'center',color:col,alpha:Math.min(1,(800-(wt-f.t))/300)}); }
 }
 function pxDuelMenu(now){
   menuBtns=[];
-  pxHeading(T('duel.title'),26,T('duel.sub'));
+  pxHeading(T('duel.title'),26,BT()?null:T('duel.sub'));
   pxBtn(T('common.back'),24,20,150,48,()=>exitToMenu(),{sc:2});
   const lx=56, lw=748, rowH=50, gap=8, y0=172, n=DUEL.list.length, nLocal=(DUEL.local||[]).length;
   const head=DUEL.msg || (DUEL.scanning ? T('duel.scanning') : (nLocal ? T('duel.library', nLocal) : T('duel.noLocal')));
-  PX.text(pxFit(head, lw-170, 1), lx, 146, {sc:1, color:DUEL.msg?UC.red:(nLocal||DUEL.scanning)?UC.violet:PX.PH.y[4]});
-  pxBtn(T('duel.rescan'), lx+lw-150, 132, 150, 32, ()=>{ DUEL.scanned=false; scanLocalMusic(); }, {sc:1, disabled:DUEL.scanning});
+  PX.text(pxFit(head, lw-170, 1), lx, BT()?128:146, {sc:1, keep:!!DUEL.msg, color:DUEL.msg?UC.red:(nLocal||DUEL.scanning)?UC.violet:PX.PH.y[4]});
+  pxBtn(T('duel.rescan'), lx+lw-(BT()?190:150), BT()?120:132, BT()?190:150, BT()?46:32, ()=>{ DUEL.scanned=false; scanLocalMusic(); }, {sc:BT()?3:1, disabled:DUEL.scanning});
   for(let r=0;r<DUEL_ROWS;r++){ const i=DUEL.top+r; if(i>=n) break; const it=DUEL.list[i], y=y0+r*(rowH+gap);
     const kind = it.kind==='midi' ? T('duel.builtin') : it.kind==='file' ? T('duel.picked') : T('duel.local');
     const meta=[it.dir||'', kind, it.bpm?Math.round(it.bpm)+' BPM':'', it.durSec?fmtMS(it.durSec):''].filter(Boolean).join(' · ');
     const metaW=PX.textW(meta,1);
     pxBtn(pxFit(it.name, lw-64-metaW-28, 2), lx, y, lw, rowH, ()=>duelPick(i), {align:'left', sel:i===DUEL.sel, right:meta, rightSc:1, rightColor:it.kind==='midi'?UC.dim:PX.PH.t[4]});
   }
-  if(n>DUEL_ROWS) PX.text((DUEL.top>0?'▲ ':'  ')+(DUEL.top+1)+'–'+Math.min(n,DUEL.top+DUEL_ROWS)+' / '+n+(DUEL.top+DUEL_ROWS<n?' ▼':''), lx+lw/2, 640, {sc:1, align:'center', color:UC.dim});
+  if(n>DUEL_ROWS) PX.text((DUEL.top>0?'▲ ':'  ')+(DUEL.top+1)+'–'+Math.min(n,DUEL.top+DUEL_ROWS)+' / '+n+(DUEL.top+DUEL_ROWS<n?' ▼':''), BT()?1032:lx+lw/2, BT()?520:640, {sc:1, keep:true, align:'center', color:UC.dim});      // 大字档:页码放到右栏下面
   // ---- 右栏:选文件 / 判定方式 / 时长 / 玩法 ----
   const rx=840, rw=384; let y=y0;
   pxBtn(T('duel.pick'), rx, y, rw, 62, ()=>{ duelFileInput.click(); }, {sub:T('duel.pickSub')}); y+=62+24;
-  PX.text(T('duel.judge'), rx, y, {sc:2, color:UC.violet}); y+=30;
+  PX.text(T('duel.judge'), rx, y, {sc:2, color:UC.violet}); y+=BT()?46:30;
   const pos=cfg.judge==='position', hw=(rw-10)/2;
   pxBtn(T('judge.motion'), rx, y, hw, 46, ()=>{ cfg.judge='motion'; persistSettings(); syncUI(); }, {sel:!pos});
   pxBtn(T('judge.position'), rx+hw+10, y, hw, 46, ()=>{ cfg.judge='position'; persistSettings(); syncUI(); }, {sel:pos}); y+=46+22;
-  PX.text(T('duel.len'), rx, y, {sc:2, color:UC.violet}); y+=30;
+  PX.text(T('duel.len'), rx, y, {sc:2, color:UC.violet}); y+=BT()?46:30;
   const w3=(rw-20)/3;
   DUEL_LENS.forEach((Ln,k)=>pxBtn(duelLenLabel(Ln), rx+k*(w3+10), y, w3, 46, ()=>{ cfg.duelLen=Ln; persistSettings(); }, {sel:cfg.duelLen===Ln}));
   y+=46+22;
-  PX.panel(rx, y, rw, 628-y, {edge:PX.PH.v[3], fill:'rgba(6,5,16,0.82)'});
+  if(!BT()) PX.panel(rx, y, rw, 628-y, {edge:PX.PH.v[3], fill:'rgba(6,5,16,0.82)'});      // 大字档:玩法说明不放在这里
   let ty=y+14;
   for(const k of ['duel.how1','duel.how2','duel.how3','duel.how4']){ for(const ln of PX.wrap(T(k), rw-36, 1)){ PX.text(ln, rx+18, ty, {sc:1, color:k==='duel.how4'?PX.PH.g[5]:UC.txt}); ty+=18; } ty+=6; }
-  PX.text(T('duel.nav'), 640, 666, {sc:1, align:'center', color:UC.dim});
+  PX.text(T(BT()?'duel.navBig':'duel.nav'), 640, BT()?640:666, {sc:1, keep:true, align:'center', color:UC.dim});
   pxDuelGestDots(0, 560, 694); pxDuelGestDots(1, 684, 694);
-  PX.text('1P', 540, 694, {sc:1, align:'right', vcenter:true, color:DUEL_COL[0]}); PX.text('2P', 740, 694, {sc:1, vcenter:true, color:DUEL_COL[1]});
+  PX.text('1P', 540, 694, {sc:1, keep:true, align:'right', vcenter:true, color:DUEL_COL[0]}); PX.text('2P', 740, 694, {sc:1, keep:true, vcenter:true, color:DUEL_COL[1]});
 }
 function pxDuelLoad(now){
   menuBtns=[];
@@ -4010,7 +4117,7 @@ function pxDuelReady(now){
     PX.text(LL('识别 ','pose ')+Math.round(detLatency)+' ms'+(slow?LL(' · 偏慢：⚙ 里可换「轻量」模型',' · slow: try the Lite model in ⚙'):''),640,618,{sc:1,align:'center',color:slow?PX.PH.y[4]:UC.dim}); }
   if(DUEL.countFrom){ const e=wall-DUEL.countFrom, n=3-Math.floor(e/1000);
     if(n>=1){ ctx.save(); ctx.globalAlpha=1-((e%1000)/1000)*0.5; PX.text(String(n),640,316,{sc:10,align:'center',vcenter:true,color:UC.gold}); ctx.restore(); } }
-  PX.text(T('duel.readyHow'),640,640,{sc:1,align:'center',color:PX.PH.y[4]});
+  PX.text(T('duel.readyHow'),640,BT()?630:640,{sc:1,keep:true,align:'center',color:PX.PH.y[4]});
   PX.text(T('duel.readyKeys'),640,664,{sc:1,align:'center',color:UC.dim});
   if(cfg.keyPunch) PX.text(T('duel.keys'),640,688,{sc:1,align:'center',color:UC.dim});
 }
@@ -4055,7 +4162,7 @@ function pxDuelOver(now){
 function renderPixel(now){
   if(!pxInited){ PX.init(ctx); pxInited=true; }
   const wall=performance.now(), tw=wall/1000;
-  PX.Q.crt=!!cfg.crt; PX.Q.lowFx=fxLevel<=0;
+  PX.Q.crt=!!cfg.crt; PX.Q.lowFx=fxLevel<=0; PX.setBig(BT());
   if(stats!==pxLastStats){ pxLastStats=stats; pxBattleSeq++; }
   if(scene!==pxLineScene || sceneIdx!==pxLineIdx){ pxLineScene=scene; pxLineIdx=sceneIdx; pxLineT=tw; }
   ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
@@ -4092,8 +4199,8 @@ function renderPixel(now){
   else pxHud(now,tw);
   if(phase==='game'||phase==='practice'||phase==='tutorial'||phase==='skilltutorial'||phase==='calib') pxPops(now);
   if(phase==='game' && !pauseMenuOpen && battleHint && wall<hintUntil && !escapeMode){
-    const a=Math.min(1,(hintUntil-wall)/600), ls=PX.wrap(battleHint,760,2), h=ls.length*34+24, cy=(holdOnly?124:100)+h/2;
-    ctx.save(); ctx.globalAlpha=a; PX.panel(240,cy-h/2,800,h,{edge:UC.goldD,fill:'rgba(6,5,16,0.78)'}); ls.forEach((ln,i)=>PX.text(ln,640,cy-h/2+14+i*34,{sc:2,align:'center',color:PX.PH.g[5]})); ctx.restore();
+    const sc=BT()?4:2, lh=sc*17, pw=sc===4?1160:800, a=Math.min(1,(hintUntil-wall)/600), ls=PX.wrap(battleHint,pw-40,sc), h=ls.length*lh+24, cy=(holdOnly?134:100)+h/2;
+    ctx.save(); ctx.globalAlpha=a; PX.panel(640-pw/2,cy-h/2,pw,h,{edge:UC.goldD,fill:'rgba(6,5,16,0.82)'}); ls.forEach((ln,i)=>PX.text(ln,640,cy-h/2+14+i*lh,{sc,align:'center',color:PX.PH.g[5]})); ctx.restore();
   }
   if(!DUEL_PHASES.has(phase) && (cfg.debug || phase==='intro'||phase==='tutorial'||phase==='skilltutorial'||phase==='practice'||phase==='getset' || (phase==='gameover' && !(win && !trainingMode)))) drawDebug();
   ctx.setTransform(1,0,0,1,0,0);
@@ -4613,7 +4720,7 @@ function exitToMenu(){ pauseMenuOpen=false; gmenu=null; paused=false; pauseWall=
 function togglePauseMenu(){ if(pauseMenuOpen) closePause(); else openPauseMenu(); }
 function skipTutorial(){                          // 教学可以跳过(体感一时调不顺也能先进游戏)
   tutHoldUntil=0; tutReps=0; tutFlash=null;
-  if(phase==='tutorial'){ tutStep=TUTORIAL.length; if(storyTeaching){ storyTeaching=false; playScene('after_tutorial'); } else if(!noSkills) startSkillTutorial(); else startGetReady(); return; }
+  if(phase==='tutorial'){ tutStep=TUTORIAL.length; tutFinish(); return; }
   if(phase==='skilltutorial'){ if(storyTeaching){ storyTeaching=false; playScene('after_tutorial'); } else startGetReady(); }
 }
 /* ============================================================
@@ -5677,7 +5784,7 @@ async function start(){
   restoreLoadout();                                   // restore equipped skills (A/B/auto) from save
   syncUI();
   phase = cfg.testMode ? 'practice' : 'menu';         // normal start = main menu
-  tutStep=0; tutReps=0; tutFlash=null; tutHoldUntil=0;
+  tutReset();
   started=true; overlay.style.display='none';
 }
 function fail(m){ errBox.textContent=m; startBtn.disabled=false; startBtn.textContent='重试 · Retry'; }
@@ -5690,7 +5797,7 @@ function restart(){
   resetGame();
   if(actx) t0=actx.currentTime*1000+300;
   phase = cfg.testMode ? 'practice' : 'menu';        // R / restart → back to main menu
-  tutStep=0; tutReps=0; tutFlash=null; tutHoldUntil=0;
+  tutReset();
   skillTut={slotIndex:0,mode:'trigger',seqIndex:0,trigger:{left:null,right:null},flash:null};
 }
 
@@ -5791,7 +5898,7 @@ function bindRange(id,key,valId,fmt){
 }
 bindRange('cfgTrig','triggerLevel','vTrig',v=>v.toFixed(1));
 document.getElementById('cfgTrig').addEventListener('input',()=>{cfg.resetLevel=cfg.triggerLevel*0.6;});
-document.getElementById('cfgTest').addEventListener('change',e=>{cfg.testMode=e.target.value==='1'; if(started){ stopAudioPlayback(); resetGame(); if(actx)t0=actx.currentTime*1000+300; phase=cfg.testMode?'practice':'menu'; tutStep=0; tutReps=0; tutFlash=null; tutHoldUntil=0; skillTut={slotIndex:0,mode:'trigger',seqIndex:0,trigger:{left:null,right:null},flash:null}; }});
+document.getElementById('cfgTest').addEventListener('change',e=>{cfg.testMode=e.target.value==='1'; if(started){ stopAudioPlayback(); resetGame(); if(actx)t0=actx.currentTime*1000+300; phase=cfg.testMode?'practice':'menu'; tutReset(); skillTut={slotIndex:0,mode:'trigger',seqIndex:0,trigger:{left:null,right:null},flash:null}; }});
 bindRange('cfgSmooth','minCutoff','vSmooth',v=>v.toFixed(1));
 bindRange('cfgLineHigh','lineHigh','vLineHigh',v=>v.toFixed(2));
 bindRange('cfgLineLow','lineLow','vLineLow',v=>v.toFixed(2));
@@ -5817,6 +5924,9 @@ document.getElementById('cfgArt').addEventListener('change',e=>{cfg.art=e.target
 document.getElementById('cfgCrt').addEventListener('change',e=>{cfg.crt=e.target.value==='1'; persistSettings();});
 document.getElementById('cfgSpecials').addEventListener('change',e=>{cfg.specials=e.target.value==='1'; persistSettings();});
 document.getElementById('cfgModes').addEventListener('change',e=>{cfg.modes=e.target.value==='1'; persistSettings();});
+document.getElementById('cfgCuePath').addEventListener('change',e=>{cfg.cuePath=e.target.value==='arc'?'arc':'lane'; persistSettings();});
+document.getElementById('cfgBigText').addEventListener('change',e=>{cfg.bigText=e.target.value==='1'; persistSettings();});
+document.getElementById('cfgSkillMode').addEventListener('change',e=>{cfg.skillMode=e.target.value==='combo'?'combo':'simple'; persistSettings();});
 document.getElementById('keyBtn').addEventListener('click',e=>{cfg.keyPunch=!cfg.keyPunch;e.target.classList.toggle('on',cfg.keyPunch);e.target.textContent=cfg.keyPunch?'键盘出拳 Keyboard punches ✓':'键盘出拳 Keyboard punches'; persistSettings(); toast(cfg.keyPunch?'键盘出拳已开启 (Q/A/Z · P/L/M)':'键盘出拳已关闭');});
 document.getElementById('clearMusicBtn').addEventListener('click',()=>{ clearSong(); });
 document.getElementById('cfgAuto').addEventListener('change',e=>{equippedAuto=e.target.value||null; persistLoadout();});
@@ -5840,6 +5950,9 @@ function syncUI(){
   document.getElementById('cfgCrt').value=cfg.crt?'1':'0';
   document.getElementById('cfgSpecials').value=cfg.specials?'1':'0';
   document.getElementById('cfgModes').value=cfg.modes!==false?'1':'0';
+  document.getElementById('cfgCuePath').value=cfg.cuePath==='arc'?'arc':'lane';
+  document.getElementById('cfgBigText').value=cfg.bigText!==false?'1':'0';
+  document.getElementById('cfgSkillMode').value=cfg.skillMode==='combo'?'combo':'simple';
   { const kb=document.getElementById('keyBtn'); kb.classList.toggle('on',!!cfg.keyPunch); kb.textContent=cfg.keyPunch?'键盘出拳 Keyboard punches ✓':'键盘出拳 Keyboard punches'; }
   document.getElementById('cfgSkillA').value=equippedSkills.A||'';
   document.getElementById('cfgSkillB').value=equippedSkills.B||'';
